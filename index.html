@@ -1,0 +1,793 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#090b0a">
+    <meta name="description" content="ByFy für Android: Musikplayer, persönliche Empfehlungen, wortgenaue Songtexte, Echtzeit-Soundformung und Mediathek in einer scrollgesteuerten App-Demo.">
+    <title>ByFy — Musikplayer für Android</title>
+    <link rel="icon" href="assets/byfy-icon.png" type="image/png">
+    <link rel="preload" href="assets/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="style.css">
+    <script src="demo.js" defer></script>
+  </head>
+  <body>
+    <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <symbol id="i-play" viewBox="0 0 24 24">
+          <path d="M7 4.8a.8.8 0 0 1 1.2-.7l12 7.2a.8.8 0 0 1 0 1.4l-12 7.2A.8.8 0 0 1 7 19.2Z" fill="currentColor"/>
+        </symbol>
+        <symbol id="i-pause" viewBox="0 0 24 24">
+          <path d="M7.5 5v14m9-14v14" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/>
+        </symbol>
+        <symbol id="i-compass" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          <path d="m15.8 8.2-2.2 5.4-5.4 2.2 2.2-5.4Z" fill="currentColor"/>
+        </symbol>
+        <symbol id="i-lines" viewBox="0 0 24 24">
+          <path d="M4 5.5h16M4 10.5h11M4 15.5h15M4 20.5h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </symbol>
+        <symbol id="i-mix" viewBox="0 0 24 24">
+          <path d="M3 7h8m5 0h5M3 17h3m5 0h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="13.5" cy="7" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          <circle cx="8.5" cy="17" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+        </symbol>
+        <symbol id="i-library" viewBox="0 0 24 24">
+          <path d="M4 4.5v15m5-15v15m5-14 5 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        </symbol>
+        <symbol id="i-return" viewBox="0 0 24 24">
+          <path d="M4 9a8 8 0 1 1 1 9M4 3v6h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </symbol>
+        <symbol id="i-plus" viewBox="0 0 24 24">
+          <path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        </symbol>
+        <symbol id="i-minus" viewBox="0 0 24 24">
+          <path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        </symbol>
+        <symbol id="i-close" viewBox="0 0 24 24">
+          <path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </symbol>
+      </defs>
+    </svg>
+
+    <a class="skip" href="#demo">Direkt zur App-Demo</a>
+
+    <header id="start" class="masthead">
+      <div class="wrap masthead-inner">
+        <a class="brand" href="#start" aria-label="ByFy, zum Anfang">
+          <img src="assets/byfy-icon.png" alt="" width="40" height="40">
+          <span>ByFy</span>
+        </a>
+        <nav class="main-nav" aria-label="Hauptnavigation">
+          <a href="#ueberblick">Überblick</a>
+          <a href="#erleben">Klang &amp; Flow</a>
+          <a href="#demo">App-Demo</a>
+          <a href="#features">Funktionen</a>
+        </nav>
+        <a class="nav-cta" href="#demo">App ansehen</a>
+      </div>
+      <div class="scroll-progress" aria-hidden="true"></div>
+    </header>
+
+    <main>
+      <!-- 1. HERO: Player in focus + tilted live mosaic wall of real ByFy screens -->
+      <div class="hero-sequence">
+        <section class="hero" aria-labelledby="hero-title">
+          <div class="hero-wall-wrap" aria-hidden="true">
+            <div class="hero-wall">
+              <div class="wall-col wall-col--a">
+                <img src="assets/start.jpg" alt="" loading="eager">
+                <img src="assets/billie-player.jpg" alt="" loading="eager">
+                <img src="assets/lyrics.jpg" alt="" loading="eager">
+                <img src="assets/audioeffekte.jpg" alt="" loading="eager">
+                <img src="assets/start.jpg" alt="" loading="lazy">
+                <img src="assets/billie-player.jpg" alt="" loading="lazy">
+                <img src="assets/lyrics.jpg" alt="" loading="lazy">
+                <img src="assets/audioeffekte.jpg" alt="" loading="lazy">
+              </div>
+              <div class="wall-col wall-col--b">
+                <img src="assets/dsp-indigo.jpg" alt="" loading="eager">
+                <img src="assets/starboy-player.jpg" alt="" loading="eager">
+                <img src="assets/statistik.jpg" alt="" loading="eager">
+                <img src="assets/suche.jpg" alt="" loading="eager">
+                <img src="assets/dsp-indigo.jpg" alt="" loading="lazy">
+                <img src="assets/starboy-player.jpg" alt="" loading="lazy">
+                <img src="assets/statistik.jpg" alt="" loading="lazy">
+                <img src="assets/suche.jpg" alt="" loading="lazy">
+              </div>
+              <div class="wall-col wall-col--c">
+                <img src="assets/akzentfarben.jpg" alt="" loading="eager">
+                <img src="assets/now-playing.jpg" alt="" loading="eager">
+                <img src="assets/spotify-import.jpg" alt="" loading="eager">
+                <img src="assets/dsp-slowed.jpg" alt="" loading="eager">
+                <img src="assets/akzentfarben.jpg" alt="" loading="lazy">
+                <img src="assets/now-playing.jpg" alt="" loading="lazy">
+                <img src="assets/spotify-import.jpg" alt="" loading="lazy">
+                <img src="assets/dsp-slowed.jpg" alt="" loading="lazy">
+              </div>
+              <div class="wall-col wall-col--d">
+                <img src="assets/mediathek.jpg" alt="" loading="eager">
+                <img src="assets/warteschlange.jpg" alt="" loading="eager">
+                <img src="assets/dsp-nightcore.jpg" alt="" loading="eager">
+                <img src="assets/sleep-timer.jpg" alt="" loading="eager">
+                <img src="assets/mediathek.jpg" alt="" loading="lazy">
+                <img src="assets/warteschlange.jpg" alt="" loading="lazy">
+                <img src="assets/dsp-nightcore.jpg" alt="" loading="lazy">
+                <img src="assets/sleep-timer.jpg" alt="" loading="lazy">
+              </div>
+            </div>
+          </div>
+          <div class="hero-glow" aria-hidden="true"></div>
+          <div class="hero-vignette" aria-hidden="true"></div>
+
+          <div class="wrap hero-inner">
+            <div class="hero-copy">
+              <div class="hero-status">
+                <span class="eq-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="micro">Android · Opus Studio-Audio · Echtzeit-DSP</span>
+              </div>
+              <h1 id="hero-title">
+                <span class="h-line"><span class="h-line-in">Deine Musik.</span></span>
+                <span class="h-line"><span class="h-line-in">Dein Sound.</span></span>
+                <span class="h-line"><span class="h-line-in"><em>Eine App.</em></span></span>
+              </h1>
+              <p class="lead">
+                Entdecke Musik über „Für dich“ und die Suche, lies Songtexte wortgenau mit und forme Tempo, Tonhöhe, Bass und Raumklang direkt im Player.
+              </p>
+              <div class="hero-actions">
+                <a class="action" href="#demo">
+                  <svg aria-hidden="true"><use href="#i-play"/></svg>
+                  <span>App ansehen</span>
+                </a>
+                <a class="action-ghost" href="#features">Alle Funktionen</a>
+              </div>
+              <dl class="hero-facts" aria-label="Kernbereiche von ByFy">
+                <div>
+                  <dt>Wiedergabe</dt>
+                  <dd>Opus Studio-Tracks, Warteschlange &amp; Sleep-Timer</dd>
+                </div>
+                <div>
+                  <dt>Soundformung</dt>
+                  <dd>Slowed + Reverb, Nightcore, Bass &amp; Hall</dd>
+                </div>
+                <div>
+                  <dt>Mediathek</dt>
+                  <dd>Spotify-Import, Offline-Musik &amp; Hörstatistik</dd>
+                </div>
+              </dl>
+            </div>
+
+            <div class="hero-stage">
+              <div class="hero-tilt">
+                <div class="hero-device-secondary device device--android" aria-hidden="true">
+                  <div class="screen">
+                    <img src="assets/dsp-indigo.jpg" alt="" width="760" height="1546" loading="eager">
+                  </div>
+                </div>
+                <div class="hero-device-primary device device--android">
+                  <div class="screen">
+                    <img src="assets/summertime-live.jpg" alt="ByFy Now Playing mit animiertem Live-Wallpaper zu Summertime Sadness von Lana Del Rey" width="760" height="1546" fetchpriority="high">
+                    <video id="hero-video" data-src="assets/summertime-live.mp4" poster="assets/summertime-live.jpg" aria-label="Stumme App-Aufnahme des animierten Live-Wallpapers zu Summertime Sadness in ByFy" muted playsinline loop preload="none"></video>
+                  </div>
+                  <button type="button" class="hero-clip-toggle" aria-controls="hero-video" aria-pressed="true" hidden>
+                    <svg aria-hidden="true"><use href="#i-pause"/></svg>
+                    <span>Albumcover zeigen</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="hero-seam" aria-hidden="true"></div>
+        </section>
+      </div>
+
+      <!-- 2. EDITORIAL VISION & FEATURE WAVE (inspired by kernl.uk #vision) -->
+      <section id="ueberblick" class="vision" aria-labelledby="vision-heading">
+        <div class="vision-glow" aria-hidden="true"></div>
+        <div class="vision-sticky">
+          <div class="wrap vision-inner">
+            <p class="eyebrow vision-eyebrow">Auf einen Blick</p>
+            <h2 id="vision-heading" class="vision-lead js-words">
+              Player, Musikentdeckung, wortgenaue Songtexte, Echtzeit-DSP und deine Mediathek — direkt in einer nativen Android-App.
+            </h2>
+
+            <div class="vision-drop" aria-hidden="true"><i></i></div>
+
+            <div class="vision-wave" aria-label="Ansichten aus ByFy">
+              <a class="wave-tile" data-offset="-3" href="#entdecken" aria-label="Zur Demo: Startseite">
+                <img src="assets/start.jpg" alt="ByFy Startseite" width="760" height="1546" loading="lazy">
+                <span>Start</span>
+              </a>
+              <a class="wave-tile" data-offset="-2" href="#entdecken" aria-label="Zur Demo: Suche">
+                <img src="assets/suche.jpg" alt="ByFy Suche" width="760" height="1546" loading="lazy">
+                <span>Suche</span>
+              </a>
+              <a class="wave-tile" data-offset="-1" href="#mitlesen" aria-label="Zur Demo: Songtexte">
+                <img src="assets/lyrics.jpg" alt="Synchronisierte Songtexte" width="760" height="1546" loading="lazy">
+                <span>Lyrics</span>
+              </a>
+
+              <div class="wave-center" aria-hidden="true">
+                <span class="wave-ring wave-ring--1"></span>
+                <span class="wave-ring wave-ring--2"></span>
+                <span class="wave-ring wave-ring--3"></span>
+                <div class="wave-hub">
+                  <img src="assets/byfy-icon.png" alt="" width="72" height="72">
+                </div>
+              </div>
+
+              <a class="wave-tile" data-offset="1" href="#sound" aria-label="Zur Demo: Tempo und Tonhöhe">
+                <img src="assets/dsp-slowed.jpg" alt="Tempo und Tonhöhe Panel" width="760" height="1546" loading="lazy">
+                <span>Tempo</span>
+              </a>
+              <a class="wave-tile" data-offset="2" href="#sound" aria-label="Zur Demo: Audioeffekte">
+                <img src="assets/audioeffekte.jpg" alt="ByFy Audioeffekte" width="760" height="1546" loading="lazy">
+                <span>Effekte</span>
+              </a>
+              <a class="wave-tile" data-offset="3" href="#sammeln" aria-label="Zur Demo: Hörstatistik">
+                <img src="assets/statistik.jpg" alt="ByFy Hörstatistik" width="760" height="1546" loading="lazy">
+                <span>Statistik</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. HORIZONTAL SCROLL-PINNED STORY STAGE (inspired by kernl.uk #listen) -->
+      <section id="erleben" class="listen-story" aria-label="Klang und Bedienung" data-panel="0">
+        <div class="listen-pin">
+          <div class="listen-stage">
+            <div class="listen-aura" aria-hidden="true"></div>
+            <div class="listen-track">
+            <div class="listen-panel listen-panel--0">
+              <span class="listen-ghost" aria-hidden="true">HÖREN</span>
+              <div class="wrap listen-content">
+                <p class="eyebrow">01 · Wiedergabe &amp; Entdeckung</p>
+                <h2>Musik, <em>auf deine Art.</em></h2>
+                <p class="listen-desc">
+                  Auf der Startseite warten zuletzt gehörte Songs und persönliche Empfehlungen unter „Für dich“. Die Suche trennt sauber zwischen Studio-Tracks, Remixen, Edits und Alben.
+                </p>
+                <div class="listen-tags" role="list">
+                  <span role="listitem">Opus Studio-Audio</span>
+                  <span role="listitem">Für dich</span>
+                  <span role="listitem">Warteschlange</span>
+                  <span role="listitem">Sleep-Timer</span>
+                  <span role="listitem">Katalog-Moods</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="listen-panel listen-panel--1">
+              <span class="listen-ghost" aria-hidden="true">KLANG</span>
+              <div class="wrap listen-content">
+                <p class="eyebrow">02 · Tempo, Tonhöhe &amp; DSP</p>
+                <h2>Direkt im Player <em>abgestimmt.</em></h2>
+                <p class="listen-desc">
+                  Öffne „Tempo &amp; Tonhöhe“ für Slowed + Reverb oder Nightcore, kopple Tonhöhe ans Tempo und kombiniere Bass-Boost mit Peak-Limiter, Stereo-Freeverb-Hall und Spatial-EQ.
+                </p>
+                <div class="listen-tags" role="list">
+                  <span role="listitem">Slowed + Reverb</span>
+                  <span role="listitem">Nightcore</span>
+                  <span role="listitem">Halbton-Regler</span>
+                  <span role="listitem">Bass-Boost</span>
+                  <span role="listitem">Stereo-Hall</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="listen-panel listen-panel--2">
+              <span class="listen-ghost" aria-hidden="true">SAMMELN</span>
+              <div class="wrap listen-content">
+                <p class="eyebrow">03 · Mediathek &amp; Statistik</p>
+                <h2>Deine Sammlung, <em>immer griffbereit.</em></h2>
+                <p class="listen-desc">
+                  Bündle Favoriten, Alben, Künstler und eigene Playlists, importiere öffentliche Spotify-Playlists per Link oder JSON, höre offline und verfolge deinen 24-Stunden-Hörrhythmus.
+                </p>
+                <div class="listen-tags" role="list">
+                  <span role="listitem">Spotify-Import</span>
+                  <span role="listitem">Offline-Musik</span>
+                  <span role="listitem">Eigene Playlists</span>
+                  <span role="listitem">7-Tage-Chart</span>
+                  <span role="listitem">UI-Akzentfarbe</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="listen-progress wrap" aria-hidden="true">
+            <span class="listen-dot is-active"></span>
+            <span class="listen-dot"></span>
+            <span class="listen-dot"></span>
+          </div>
+
+          <div class="listen-vinyl-stage" aria-hidden="true">
+            <div class="byfy-vinyl">
+              <div class="vinyl-grooves"></div>
+              <div class="vinyl-sheen"></div>
+              <div class="vinyl-center">
+                <img src="assets/byfy-icon.png" alt="" width="64" height="64">
+              </div>
+            </div>
+          </div>
+          <div class="listen-veil" aria-hidden="true"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. INTERACTIVE SCROLL-DRIVEN DUAL-PHONE APP DEMO (inspired by kernl.uk #features) -->
+      <section class="demo" id="demo" aria-label="Scrollgesteuerte App-Demo" data-tone="entdecken">
+        <div class="demo-ambient-top" aria-hidden="true"></div>
+        <div class="demo-intro wrap">
+          <p class="eyebrow demo-eyebrow">Echte App-Aufnahmen · Galaxy S23</p>
+          <h2 class="demo-headline">
+            <span class="demo-word" data-word="0">Entdecken.</span>
+            <span class="demo-word" data-word="1">Hören.</span>
+            <em class="demo-word" data-word="2">Formen.</em>
+          </h2>
+        </div>
+
+        <nav class="chapter-index" aria-label="Demo-Kapitel">
+          <div class="wrap chapter-links">
+            <span class="index-label micro">App-Demo</span>
+            <a href="#entdecken" aria-current="location">
+              <svg aria-hidden="true"><use href="#i-compass"/></svg>
+              <span>Entdecken</span>
+            </a>
+            <a href="#abspielen">
+              <svg aria-hidden="true"><use href="#i-play"/></svg>
+              <span>Player</span>
+            </a>
+            <a href="#mitlesen">
+              <svg aria-hidden="true"><use href="#i-lines"/></svg>
+              <span>Lyrics</span>
+            </a>
+            <a href="#sound">
+              <svg aria-hidden="true"><use href="#i-mix"/></svg>
+              <span>Sound</span>
+            </a>
+            <a href="#sammeln">
+              <svg aria-hidden="true"><use href="#i-library"/></svg>
+              <span>Mediathek</span>
+            </a>
+          </div>
+        </nav>
+
+        <div class="story wrap">
+          <div class="chapters">
+            <!-- CHAPTER 01: ENTDECKEN -->
+            <article id="entdecken" class="chapter" tabindex="-1" aria-labelledby="discover-title">
+              <div class="chapter-copy">
+                <p class="chapter-label eyebrow"><span>01 / 05</span> Startseite &amp; Suche</p>
+                <h2 id="discover-title">Schnell zu<br><em>neuer Musik.</em></h2>
+                <p>
+                  Auf der Startseite liegen zuletzt gehörte Titel, persönliche Empfehlungen unter „Für dich“ sowie Schnellzugriffe auf Favoriten und Offline-Musik. Beim Scrollen zieht sich die Navigationsleiste kompakt zusammen.
+                </p>
+                <p class="detail">
+                  Die Suche filtert nach Songs, Remixen &amp; Edits oder Alben und kennzeichnet offizielle Studio-Tracks.
+                </p>
+                <div class="chapter-tools" hidden>
+                  <div class="view-picker" role="group" aria-label="Ansicht für Entdecken wählen">
+                    <button type="button" data-mode="video" aria-pressed="true">App-Clip</button>
+                    <button type="button" data-picture="start.jpg" data-alt="ByFy Startseite mit Zuletzt gehört und Für dich" aria-pressed="false">Startseite</button>
+                    <button type="button" data-picture="suche.jpg" data-alt="ByFy Suche mit Filter-Tabs und Studio-Kennzeichnung" aria-pressed="false">Suche</button>
+                  </div>
+                </div>
+              </div>
+              <div class="inline-media" data-secondary="assets/suche.jpg" data-secondary-alt="ByFy Suchergebnisse mit Filtern">
+                <figure class="frame">
+                  <div class="device device--android">
+                    <div class="screen">
+                      <img src="assets/start.jpg" alt="ByFy Startseite mit Schnellzugriffen, Zuletzt gehört und Für dich" width="760" height="1546" loading="lazy">
+                      <video muted playsinline loop preload="none" poster="assets/start.jpg" data-src="assets/discover-flow.mp4" aria-label="Stumme App-Aufnahme von Startseite, Für dich und Suche in ByFy"></video>
+                    </div>
+                  </div>
+                  <figcaption>
+                    <span class="caption-text">Startseite &amp; Suche</span>
+                    <button class="clip-control" type="button" aria-label="Entdecken-Clip abspielen" hidden>
+                      <svg aria-hidden="true"><use href="#i-play"/></svg>
+                    </button>
+                  </figcaption>
+                </figure>
+              </div>
+            </article>
+
+            <!-- CHAPTER 02: ABSPIELEN -->
+            <article id="abspielen" class="chapter" tabindex="-1" aria-labelledby="play-title">
+              <div class="chapter-copy">
+                <p class="chapter-label eyebrow"><span>02 / 05</span> Now Playing &amp; Live-Wallpaper</p>
+                <h2 id="play-title">Animierte Cover,<br><em>volle Kontrolle.</em></h2>
+                <p>
+                  Der Player spielt passende Titel mit vollflächigen animierten Live-Wallpapern ab oder passt den Hintergrund farblich an das Albumcover an. Über die untere Leiste öffnest du direkt Songtexte, DSP oder die Warteschlange „Als Nächstes“.
+                </p>
+                <p class="detail">
+                  Der Sleep-Timer beendet die Wiedergabe automatisch nach 5 bis 60 Minuten.
+                </p>
+                <div class="chapter-tools" hidden>
+                  <div class="view-picker" role="group" aria-label="Playeransicht wählen">
+                    <button type="button" data-mode="video" data-video="player-flow.mp4" data-poster="player-live.jpg" aria-pressed="true">Live-Wallpaper &amp; Queue</button>
+                    <button type="button" data-mode="video" data-video="summertime-live.mp4" data-poster="summertime-live.jpg" data-picture="summertime-live.jpg" data-alt="Summertime Sadness von Lana Del Rey mit animiertem Live-Wallpaper in ByFy" aria-pressed="false">Summertime Sadness</button>
+                    <button type="button" data-picture="now-playing.jpg" data-alt="ByFy Player mit Albumcover zu Blinding Lights und OPUS 160k Anzeige" aria-pressed="false">Albumcover</button>
+                    <button type="button" data-picture="warteschlange.jpg" data-alt="Warteschlange Als Nächstes mit sieben eingereihten Titeln" aria-pressed="false">Warteschlange</button>
+                    <button type="button" data-picture="sleep-timer.jpg" data-alt="Sleep-Timer Dialog mit Auswahl von 5 bis 60 Minuten" aria-pressed="false">Sleep-Timer</button>
+                  </div>
+                </div>
+              </div>
+              <div class="inline-media" data-secondary="assets/warteschlange.jpg" data-secondary-alt="Warteschlange mit sieben Titeln in ByFy">
+                <figure class="frame">
+                  <div class="device device--android">
+                    <div class="screen">
+                      <img src="assets/player-live.jpg" alt="ByFy Now Playing mit animiertem Live-Wallpaper und Wiedergabetasten" width="760" height="1546" loading="lazy">
+                      <video muted playsinline loop preload="none" poster="assets/player-live.jpg" data-src="assets/player-flow.mp4" aria-label="Stumme App-Aufnahme von Now Playing mit animiertem Live-Wallpaper und Warteschlange"></video>
+                    </div>
+                  </div>
+                  <figcaption>
+                    <span class="caption-text">Live-Wallpaper &amp; Warteschlange</span>
+                    <button class="clip-control" type="button" aria-label="Player-Clip abspielen" hidden>
+                      <svg aria-hidden="true"><use href="#i-play"/></svg>
+                    </button>
+                  </figcaption>
+                </figure>
+              </div>
+            </article>
+
+            <!-- CHAPTER 03: MITLESEN -->
+            <article id="mitlesen" class="chapter" tabindex="-1" aria-labelledby="lyrics-title">
+              <div class="chapter-copy">
+                <p class="chapter-label eyebrow"><span>03 / 05</span> Synchronisierte Lyrics</p>
+                <h2 id="lyrics-title">Wort für Wort<br><em>im Takt.</em></h2>
+                <p>
+                  Songtexte laufen synchron zur Wiedergabe mit. Die gesungene Stelle leuchtet wortgenau auf, während vergangene und kommende Zeilen sanft im Hintergrund bleiben.
+                </p>
+                <p class="detail">
+                  Bei Bedarf stehen sechs Songtext-Quellen, manuelle Timing-Korrektur, Übersetzung und Bluetooth-Latenzversatz bereit.
+                </p>
+                <div class="chapter-tools" hidden>
+                  <div class="film-head">
+                    <label for="lyric-time">Clip durchsehen</label>
+                    <output for="lyric-time">0:00 / 0:08</output>
+                  </div>
+                  <input id="lyric-time" type="range" min="0" max="8.5" step="0.05" value="0">
+                </div>
+              </div>
+              <div class="inline-media" data-secondary="assets/lyrics-ende.jpg" data-secondary-alt="Spätere hervorgehobene Textstelle in der Lyrics-Ansicht">
+                <figure class="frame">
+                  <div class="device device--android">
+                    <div class="screen">
+                      <img src="assets/lyrics.jpg" alt="Wortgenau synchronisierte Songtexte in ByFy mit hervorgehobener aktueller Zeile" width="760" height="1546" loading="lazy">
+                      <video muted playsinline loop preload="none" poster="assets/lyrics.jpg" data-src="assets/lyrics-flow.mp4" aria-label="Stumme App-Aufnahme mit wortgenau weiterlaufenden Songtexten"></video>
+                    </div>
+                  </div>
+                  <figcaption>
+                    <span class="caption-text">Wortgenaue Songtexte</span>
+                    <button class="clip-control" type="button" aria-label="Lyrics-Clip abspielen" hidden>
+                      <svg aria-hidden="true"><use href="#i-play"/></svg>
+                    </button>
+                  </figcaption>
+                </figure>
+              </div>
+            </article>
+
+            <!-- CHAPTER 04: SOUND ANPASSEN -->
+            <article id="sound" class="chapter" tabindex="-1" aria-labelledby="sound-title">
+              <div class="chapter-copy">
+                <p class="chapter-label eyebrow"><span>04 / 05</span> Tempo, Tonhöhe &amp; DSP</p>
+                <h2 id="sound-title">Tempo und Tonhöhe<br><em>live formen.</em></h2>
+                <p>
+                  Im Panel „Tempo &amp; Tonhöhe“ wechselst du mit einem Tippen zwischen „Original“, „Slowed + Reverb“ und „Nightcore“ oder regelst Geschwindigkeit und Halbtöne stufenlos selbst.
+                </p>
+                <p class="detail">
+                  Zusätzlich greifen in den Audioeffekten Bass-Boost mit Anti-Clipping-Limiter, Stereo-Freeverb-Hall und ein 5-Band-Spatial-Kopfhörer-EQ.
+                </p>
+                <div class="chapter-tools" hidden>
+                  <div class="view-picker presets" role="group" aria-label="Sound-Preset ansehen">
+                    <button type="button" data-mode="video" data-rate="Live-Wechsel" data-pitch="Original → Nightcore" data-angle="0" aria-pressed="true">App-Clip</button>
+                    <button type="button" data-picture="dsp-original.jpg" data-rate="1,00×" data-pitch="0,0 HT" data-angle="0" aria-pressed="false">Original</button>
+                    <button type="button" data-picture="dsp-slowed.jpg" data-rate="0,84×" data-pitch="−3,0 HT" data-angle="-34" aria-pressed="false">Slowed + Reverb</button>
+                    <button type="button" data-picture="dsp-nightcore.jpg" data-rate="1,24×" data-pitch="+3,7 HT" data-angle="42" aria-pressed="false">Nightcore</button>
+                    <button type="button" data-picture="audioeffekte.jpg" data-rate="Bass +15 dB" data-pitch="Hall · Spatial EQ" data-angle="18" aria-pressed="false">Audioeffekte</button>
+                  </div>
+                  <p class="preset-reading" aria-live="polite">Echter Preset-Wechsel im App-Panel</p>
+                </div>
+              </div>
+              <div class="inline-media" data-secondary="assets/audioeffekte.jpg" data-secondary-alt="Audioeffekte mit Bass-Boost und Stereo-Freeverb-Hall">
+                <figure class="frame">
+                  <div class="device device--android">
+                    <div class="screen">
+                      <img src="assets/dsp-slowed.jpg" alt="ByFy Panel Tempo und Tonhöhe mit ausgewähltem Preset Slowed + Reverb" width="760" height="1546" loading="lazy">
+                      <video muted playsinline loop preload="none" poster="assets/dsp-slowed.jpg" data-src="assets/dsp-flow.mp4" aria-label="Stumme App-Aufnahme vom Öffnen des Panels Tempo und Tonhöhe und Preset-Wechsel"></video>
+                    </div>
+                  </div>
+                  <figcaption>
+                    <span class="caption-text">Tempo &amp; Tonhöhe</span>
+                    <button class="clip-control" type="button" aria-label="Sound-Clip abspielen" hidden>
+                      <svg aria-hidden="true"><use href="#i-play"/></svg>
+                    </button>
+                  </figcaption>
+                </figure>
+              </div>
+            </article>
+
+            <!-- CHAPTER 05: SAMMELN & STATISTIK -->
+            <article id="sammeln" class="chapter" tabindex="-1" aria-labelledby="library-title">
+              <div class="chapter-copy">
+                <p class="chapter-label eyebrow"><span>05 / 05</span> Mediathek &amp; Statistik</p>
+                <h2 id="library-title">Sammeln, importieren,<br><em>überblicken.</em></h2>
+                <p>
+                  Die Mediathek ordnet Favoriten, Playlists, Künstler, Alben, Songs und gespeicherte Offline-Musik. Öffentliche Spotify-Playlists lassen sich per URL oder JSON-Export direkt übernehmen.
+                </p>
+                <p class="detail">
+                  In der Hörstatistik siehst du Gesamtzeit, Tages-Serie, 7-Tage-Verlauf, 24-Stunden-Hörrhythmus und deine Top-Künstler.
+                </p>
+                <div class="chapter-tools" hidden>
+                  <div class="view-picker" role="group" aria-label="Mediathekansicht wählen">
+                    <button type="button" data-mode="video" aria-pressed="true">App-Clip</button>
+                    <button type="button" data-picture="mediathek.jpg" data-alt="ByFy Mediathek mit Favoriten, Künstlern, Alben, Offline-Musik und Spotify-Button" aria-pressed="false">Mediathek</button>
+                    <button type="button" data-picture="spotify-import.jpg" data-alt="Dialog zum Importieren einer öffentlichen Spotify-Playlist per URL oder JSON" aria-pressed="false">Spotify-Import</button>
+                    <button type="button" data-picture="statistik.jpg" data-alt="ByFy Hörstatistik mit Gesamtzeit, Tages-Serie und 7-Tage-Diagramm" aria-pressed="false">Hörstatistik</button>
+                  </div>
+                </div>
+              </div>
+              <div class="inline-media" data-secondary="assets/statistik.jpg" data-secondary-alt="Hörstatistik mit Gesamtzeit und 7-Tage-Diagramm">
+                <figure class="frame">
+                  <div class="device device--android">
+                    <div class="screen">
+                      <img src="assets/mediathek.jpg" alt="ByFy Mediathek mit Favoriten, Playlists, Künstlern, Alben, Songs und Offline-Musik" width="760" height="1546" loading="lazy">
+                      <video muted playsinline loop preload="none" poster="assets/mediathek.jpg" data-src="assets/library-stats-flow.mp4" aria-label="Stumme App-Aufnahme von Mediathek und Hörstatistik in ByFy"></video>
+                    </div>
+                  </div>
+                  <figcaption>
+                    <span class="caption-text">Mediathek &amp; Hörstatistik</span>
+                    <button class="clip-control" type="button" aria-label="Mediathek-Clip abspielen" hidden>
+                      <svg aria-hidden="true"><use href="#i-play"/></svg>
+                    </button>
+                  </figcaption>
+                </figure>
+              </div>
+            </article>
+          </div>
+
+          <!-- STICKY DUAL-PHONE STAGE (Desktop) -->
+          <div class="sticky-stage">
+            <div class="stage-backdrop" aria-hidden="true">
+              <div class="stage-ambient"></div>
+              <div class="scenery">
+                <div class="scene scene-entdecken">
+                  <div class="scene-grid"></div>
+                </div>
+                <div class="scene scene-abspielen">
+                  <div class="scene-bars">
+                    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                  </div>
+                </div>
+                <div class="scene scene-mitlesen">
+                  <div class="lyric-lines"></div>
+                </div>
+                <div class="scene scene-sound">
+                  <div class="stage-dial"><i></i></div>
+                </div>
+                <div class="scene scene-sammeln">
+                  <div class="scene-rings"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="stage-phones">
+              <div class="stage-tilt">
+                <div class="companion-device device device--android" aria-hidden="true">
+                  <div class="screen">
+                    <img class="companion-img" src="assets/suche.jpg" alt="" width="760" height="1546">
+                  </div>
+                </div>
+                <div class="stage-slot"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="demo-seam-bottom" aria-hidden="true"></div>
+      </section>
+
+      <!-- 5. FEATURE DEEP-DIVE ACCORDION (inspired by kernl.uk #more "Not Just Listening") -->
+      <section id="features" class="deep-dive" aria-labelledby="deep-title">
+        <div class="deep-glow" aria-hidden="true"></div>
+        <div class="wrap">
+          <div class="deep-head">
+            <p class="eyebrow">Im Detail</p>
+            <h2 id="deep-title"><span class="mask-line"><span class="mask-in"><span>Nicht nur</span> <em>Abspielen.</em></span></span></h2>
+          </div>
+
+          <div class="accordion-list">
+            <article class="acc-item" data-open="true">
+              <button type="button" class="acc-trigger" aria-expanded="true" aria-controls="acc-panel-1">
+                <span class="acc-num">01</span>
+                <span class="acc-title">Startseite „Für dich“ &amp; präzise Katalog-Suche</span>
+                <span class="acc-icon" aria-hidden="true">
+                  <svg class="ic-plus"><use href="#i-plus"/></svg>
+                </span>
+              </button>
+              <div id="acc-panel-1" class="acc-panel" aria-hidden="false">
+                <div class="acc-panel-inner">
+                  <div class="acc-body">
+                    <div class="acc-phones">
+                      <div class="mini-phone mini-phone--left"><img src="assets/start.jpg" alt="Startseite mit Empfehlungen" width="760" height="1546" loading="lazy"></div>
+                      <div class="mini-phone mini-phone--center"><img src="assets/suche.jpg" alt="Suche mit Studio- und Edit-Filtern" width="760" height="1546" loading="lazy"></div>
+                    </div>
+                    <div class="acc-copy">
+                      <p>
+                        ByFy merkt sich zuletzt gehörte Songs und stellt unter „Für dich“ passende Empfehlungen zusammen — ohne generische Lückenfüller.
+                      </p>
+                      <ul>
+                        <li>Schnellkacheln für Favoriten, Oft gehört, Offline und Suche</li>
+                        <li>Filter für Songs, Remixe &amp; Edits, Alben und Künstler</li>
+                        <li>Automatische Bevorzugung offizieller Studio-Audios</li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article class="acc-item" data-open="false">
+              <button type="button" class="acc-trigger" aria-expanded="false" aria-controls="acc-panel-2">
+                <span class="acc-num">02</span>
+                <span class="acc-title">Warteschlange, Sleep-Timer &amp; synchronisierte Songtexte</span>
+                <span class="acc-icon" aria-hidden="true">
+                  <svg class="ic-plus"><use href="#i-plus"/></svg>
+                </span>
+              </button>
+              <div id="acc-panel-2" class="acc-panel" aria-hidden="true" inert>
+                <div class="acc-panel-inner">
+                  <div class="acc-body">
+                    <div class="acc-phones">
+                      <div class="mini-phone mini-phone--left"><img src="assets/warteschlange.jpg" alt="Warteschlange Als Nächstes" width="760" height="1546" loading="lazy"></div>
+                      <div class="mini-phone mini-phone--center"><img src="assets/lyrics.jpg" alt="Wortgenaue Lyrics" width="760" height="1546" loading="lazy"></div>
+                      <div class="mini-phone mini-phone--right"><img src="assets/sleep-timer.jpg" alt="Sleep-Timer" width="760" height="1546" loading="lazy"></div>
+                    </div>
+                    <div class="acc-copy">
+                      <p>
+                        Alle Wiedergabewerkzeuge sitzen einen Tipp entfernt direkt im Now-Playing-Sheet — von der laufenden Queue bis zum Einschlaf-Timer.
+                      </p>
+                      <ul>
+                        <li>Wort- und silbengenaue Songtexte mit 6 wählbaren Quellen</li>
+                        <li>Optionale Übersetzung, Umschrift und Bluetooth-Sync-Versatz</li>
+                        <li>Sleep-Timer in festen Stufen von 5 bis 60 Minuten</li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article class="acc-item" data-open="false">
+              <button type="button" class="acc-trigger" aria-expanded="false" aria-controls="acc-panel-3">
+                <span class="acc-num">03</span>
+                <span class="acc-title">Tempo &amp; Tonhöhe, Audioeffekte &amp; UI-Akzentfarbe</span>
+                <span class="acc-icon" aria-hidden="true">
+                  <svg class="ic-plus"><use href="#i-plus"/></svg>
+                </span>
+              </button>
+              <div id="acc-panel-3" class="acc-panel" aria-hidden="true" inert>
+                <div class="acc-panel-inner">
+                  <div class="acc-body">
+                    <div class="acc-phones">
+                      <div class="mini-phone mini-phone--left"><img src="assets/dsp-indigo.jpg" alt="Tempo und Tonhöhe Panel" width="760" height="1546" loading="lazy"></div>
+                      <div class="mini-phone mini-phone--center"><img src="assets/audioeffekte.jpg" alt="Audioeffekte mit Bass-Boost und Hall" width="760" height="1546" loading="lazy"></div>
+                      <div class="mini-phone mini-phone--right"><img src="assets/akzentfarben.jpg" alt="UI-Akzentfarbe Einstellungen" width="760" height="1546" loading="lazy"></div>
+                    </div>
+                    <div class="acc-copy">
+                      <p>
+                        Forme sowohl den Klang als auch das Erscheinungsbild der App direkt auf dem Gerät — mit Echtzeit-PCM-Verarbeitung und Live-Vorschau.
+                      </p>
+                      <ul>
+                        <li>Presets wie Slowed + Reverb, Nightcore, Traumhalle &amp; Luftig-Räumlich</li>
+                        <li>Bass-Boost mit Anti-Clipping-Limiter, Freeverb-Hall und 5-Band-Spatial-EQ</li>
+                        <li>10 Akzentfarben plus freier HEX-Farbwähler für Tabs, Regler und Buttons</li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article class="acc-item" data-open="false">
+              <button type="button" class="acc-trigger" aria-expanded="false" aria-controls="acc-panel-4">
+                <span class="acc-num">04</span>
+                <span class="acc-title">Mediathek, Spotify-Import, Offline-Musik &amp; Hörstatistik</span>
+                <span class="acc-icon" aria-hidden="true">
+                  <svg class="ic-plus"><use href="#i-plus"/></svg>
+                </span>
+              </button>
+              <div id="acc-panel-4" class="acc-panel" aria-hidden="true" inert>
+                <div class="acc-panel-inner">
+                  <div class="acc-body">
+                    <div class="acc-phones">
+                      <div class="mini-phone mini-phone--left"><img src="assets/mediathek.jpg" alt="ByFy Mediathek" width="760" height="1546" loading="lazy"></div>
+                      <div class="mini-phone mini-phone--center"><img src="assets/spotify-import.jpg" alt="Spotify-Playlist importieren" width="760" height="1546" loading="lazy"></div>
+                      <div class="mini-phone mini-phone--right"><img src="assets/statistik.jpg" alt="Hörstatistik" width="760" height="1546" loading="lazy"></div>
+                    </div>
+                    <div class="acc-copy">
+                      <p>
+                        Deine Bibliothek bleibt lokal auf deinem Smartphone — inklusive Offline-Downloads, eigener Playlists und detaillierter Wiedergabe-Einblicke.
+                      </p>
+                      <ul>
+                        <li>Import öffentlicher Spotify-Playlists über Link oder JSON-Export</li>
+                        <li>Songs und ganze Playlists für unterwegs lokal speichern</li>
+                        <li>Hörstatistik mit Gesamtzeit, Tages-Serie, 7-Tage-Chart &amp; 24-Stunden-Rhythmus</li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 6. FOOTER ORIENTED ON BYWARE.DE -->
+    <footer class="site-footer">
+      <div class="footer-rule" aria-hidden="true"></div>
+      <div class="wrap footer-container">
+        <div class="footer-top">
+          <div class="footer-brand">
+            <a class="footer-logo-link" href="#start" aria-label="ByFy Start">
+              <img src="assets/byfy-icon.png" alt="" width="28" height="28">
+              <span class="footer-brand-name">ByFy</span>
+            </a>
+            <p class="footer-tagline">
+              Unabhängige Musik-App für Android aus dem Umfeld von ByWare. Durchdachtes Hören ohne Umwege.
+            </p>
+          </div>
+
+          <nav class="footer-links-group" aria-label="Footernavigation">
+            <div class="footer-col">
+              <h3 class="footer-col-title">Navigation</h3>
+              <ul class="footer-list">
+                <li><a class="footer-link" href="#ueberblick">Überblick</a></li>
+                <li><a class="footer-link" href="#demo">App-Demo</a></li>
+                <li><a class="footer-link" href="#features">Funktionen</a></li>
+                <li><a class="footer-link" href="#sammeln">Mediathek &amp; Statistik</a></li>
+              </ul>
+            </div>
+            <div class="footer-col">
+              <h3 class="footer-col-title">Hinweise</h3>
+              <ul class="footer-list">
+                <li><button type="button" class="footer-link" id="open-credits">Mediennachweise</button></li>
+                <li><a class="footer-link" href="https://byware.de" target="_blank" rel="noopener noreferrer">ByWare Website</a></li>
+                <li><a class="footer-link" href="#demo">Lokale Produktvorschau</a></li>
+              </ul>
+            </div>
+          </nav>
+        </div>
+
+        <div class="footer-bottom">
+          <div class="footer-copy">© 2026 ByFy · ByWare. Lokale Produktvorschau.</div>
+          <div class="footer-meta">
+            <a class="footer-meta-link" href="https://byware.de" target="_blank" rel="noopener noreferrer">ByWare · Android</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <dialog id="credits-dialog" class="credits-dialog" aria-labelledby="credits-title">
+      <div class="dialog-head">
+        <h2 id="credits-title">Mediennachweise &amp; Aufnahmen</h2>
+        <button type="button" class="dialog-close" id="close-credits" aria-label="Schließen">
+          <svg aria-hidden="true"><use href="#i-close"/></svg>
+        </button>
+      </div>
+      <div class="dialog-body">
+        <p>
+          Alle Screenshots und stummen Bildschirmaufnahmen stammen aus der zweiten ByFy-Installation ohne Nutzerdaten auf einem Samsung Galaxy S23. Statusleiste und Systemnavigation wurden sauber beschnitten, die Clips für die lokale Vorschau komprimiert.
+        </p>
+        <p>
+          In den App-Aufnahmen sind Demo-Titel aus dem Katalog von ByFy zu sehen, darunter Titel von Lana Del Rey, The Weeknd, Billie Eilish, Tom Odell, M83, Daft Punk, Cassinello, Hollow Coves und Josh Woodward.
+        </p>
+        <p>
+          App-Icon: Original-Launcher-Icon aus dem Android-Projekt (<code>ic_launcher.png</code>). Lokale Schriften: DM Sans und Instrument Serif unter der SIL Open Font License 1.1.
+        </p>
+      </div>
+    </dialog>
+  </body>
+</html>
