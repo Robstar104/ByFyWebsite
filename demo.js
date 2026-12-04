@@ -3,13 +3,17 @@
 
   const docEl = document.documentElement;
   const hero = document.querySelector('.hero');
+  const heroCopyEl = hero.querySelector('.hero-copy');
+  const heroStageEl = hero.querySelector('.hero-stage');
   const heroPhoto = hero.querySelector('.hero-device-primary .screen img');
   const heroVideo = document.querySelector('#hero-video');
   const heroToggle = document.querySelector('.hero-clip-toggle');
   const vision = document.querySelector('.vision');
   const visionLead = document.querySelector('.js-words');
+  const waveEl = vision?.querySelector('.vision-wave');
   const waveTiles = [...document.querySelectorAll('.wave-tile')];
   const listenStory = document.querySelector('.listen-story');
+  const listenPin = listenStory?.querySelector('.listen-pin');
   const listenTrack = document.querySelector('.listen-track');
   const listenPanels = [...document.querySelectorAll('.listen-panel')];
   const listenDots = [...document.querySelectorAll('.listen-dot')];
@@ -23,6 +27,9 @@
   const companionImg = demo.querySelector('.companion-img');
   const chapterLinks = [...demo.querySelectorAll('.chapter-links a')];
   const mainNavLinks = [...document.querySelectorAll('.main-nav a')];
+  const mobileMenu = document.querySelector('#mobile-menu');
+  const navToggle = document.querySelector('.nav-toggle');
+  const mobileNavLinks = [...document.querySelectorAll('.mobile-menu-links a')];
   const deepDive = document.querySelector('.deep-dive');
   const accItems = [...document.querySelectorAll('.acc-item')];
   const footer = document.querySelector('.site-footer');
@@ -31,7 +38,11 @@
   const timeOutput = document.querySelector('output[for="lyric-time"]');
   const lyricStills = ['lyrics-anfang.jpg', 'lyrics.jpg', 'lyrics-ende.jpg'];
 
+  const sectionIds = ['ueberblick', 'erleben', 'demo', 'features'];
+  const sectionEls = sectionIds.map(id => ({ id, el: document.getElementById(id) }));
+
   const wide = matchMedia('(min-width: 901px) and (min-height: 580px)');
+  const listenTall = matchMedia('(min-height: 520px)');
   const narrow = matchMedia('(max-width: 900px)');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const finePointer = matchMedia('(pointer: fine)');
@@ -47,8 +58,52 @@
   };
 
   /* ---------------------------------------------------------------
-   * Responsive, silky smooth mouse-wheel & anchor scrolling
-   * Fixes async native-scroll cancellation + macOS wheel normalization
+   * Mobile Floating Glass Navigation Drawer
+   * --------------------------------------------------------------- */
+  let menuOpen = false;
+  let menuHideTimer = 0;
+
+  function setMenuOpen(open, restoreFocus = false) {
+    if (!mobileMenu || !navToggle) return;
+    if (open === menuOpen) return;
+    menuOpen = open;
+    clearTimeout(menuHideTimer);
+
+    navToggle.setAttribute('aria-expanded', String(open));
+    navToggle.setAttribute('aria-label', open ? 'Menü schließen' : 'Menü öffnen');
+    mobileMenu.setAttribute('aria-hidden', String(!open));
+    document.body.classList.toggle('menu-open', open);
+
+    if (open) {
+      mobileMenu.hidden = false;
+      requestAnimationFrame(() => {
+        if (menuOpen) mobileMenu.classList.add('is-open');
+      });
+    } else {
+      mobileMenu.classList.remove('is-open');
+      menuHideTimer = setTimeout(() => {
+        if (!menuOpen) mobileMenu.hidden = true;
+      }, 300);
+      if (restoreFocus) navToggle.focus();
+    }
+  }
+
+  if (navToggle && mobileMenu) {
+    navToggle.addEventListener('click', () => setMenuOpen(!menuOpen));
+    mobileMenu.addEventListener('click', event => {
+      if (event.target.hasAttribute('data-menu-close')) {
+        setMenuOpen(false, true);
+      }
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && menuOpen) {
+        setMenuOpen(false, true);
+      }
+    });
+  }
+
+  /* ---------------------------------------------------------------
+   * Responsive, silky smooth scrolling (Desktop wheel + universal anchor scroll)
    * --------------------------------------------------------------- */
   const smoothScroll = (() => {
     let enabled = false;
@@ -121,7 +176,7 @@
     }
 
     function onWheel(event) {
-      if (!enabled || event.ctrlKey || event.metaKey) return;
+      if (!enabled || menuOpen || event.ctrlKey || event.metaKey) return;
       if (document.querySelector('dialog[open]')) return;
       if (hasScrollableAncestor(event.target, event.deltaY)) return;
       if (Math.abs(event.deltaX) > Math.abs(event.deltaY) * 0.65) return;
@@ -142,7 +197,6 @@
       } else if (event.deltaMode === 2) {
         dy *= window.innerHeight * 0.88;
       } else if (isNotchedWheel && Math.abs(dy) < 55) {
-        /* macOS USB/Bluetooth mice often emit tiny raw deltaY (4-20px) on first notches */
         dy = Math.sign(dy) * 105;
       }
 
@@ -157,12 +211,10 @@
 
       let stepDelta;
       if (isNotchedWheel) {
-        /* Comfortable, brisk mouse wheel travel with progressive spin acceleration */
         const mult = 1.55 + streak * 0.14;
         stepDelta = clamp(dy * mult, -560, 560);
         dampRate = 12.5;
       } else {
-        /* Trackpad / smooth wheel: crisp, responsive travel preserving natural momentum */
         const mult = 1.3 + Math.min(streak, 5) * 0.08;
         stepDelta = clamp(dy * mult, -480, 480);
         dampRate = 17.5;
@@ -180,11 +232,9 @@
     function onNativeScroll() {
       const y = window.scrollY;
       const now = performance.now();
-      /* Ignore async scroll events produced by our own window.scrollTo() calls */
       if (running && Math.abs(y - expectedY) <= 3.5) return;
       if (!running && now - lastProgrammaticTime < 110 && Math.abs(y - expectedY) <= 3.5) return;
 
-      /* Genuine native scroll (scrollbar drag, keyboard, browser Find, touch) */
       stop();
       currentY = y;
       targetY = y;
@@ -196,6 +246,7 @@
       const dest = clamp(y, 0, maxScroll());
       if (!enabled) {
         window.scrollTo({ top: dest, behavior: reduce.matches ? 'auto' : 'smooth' });
+        wakeTicker();
         return;
       }
       if (!running) currentY = window.scrollY;
@@ -212,11 +263,20 @@
       }
       const target = document.getElementById(hash.slice(1));
       if (!target) return false;
-      const navH = parseFloat(getComputedStyle(docEl).getPropertyValue('--nav-h')) || 72;
-      const chapH = parseFloat(getComputedStyle(docEl).getPropertyValue('--chapter-nav-h')) || 64;
-      const navOffset = target.classList.contains('chapter')
-        ? navH + chapH + 22
-        : (parseFloat(getComputedStyle(target).scrollMarginTop) || navH);
+      const headerEl = document.querySelector('.masthead');
+      const navH = headerEl ? headerEl.offsetHeight : (parseFloat(getComputedStyle(docEl).getPropertyValue('--nav-h')) || 64);
+      const chapH = chapterIndex ? chapterIndex.offsetHeight : (parseFloat(getComputedStyle(docEl).getPropertyValue('--chapter-nav-h')) || 54);
+
+      let navOffset = navH;
+      if (target.classList.contains('chapter')) {
+        navOffset = navH + chapH + (narrow.matches ? 10 : 18);
+      } else if (target === listenStory && listenPinned) {
+        navOffset = 0;
+      } else {
+        const smt = parseFloat(getComputedStyle(target).scrollMarginTop);
+        if (smt > 0) navOffset = smt;
+      }
+
       const rect = target.getBoundingClientRect();
       const dest = window.scrollY + rect.top - navOffset;
       scrollToY(dest);
@@ -247,7 +307,6 @@
       currentY = targetY = expectedY = window.scrollY;
     }, { passive: true });
     window.addEventListener('pointerdown', event => {
-      /* Release smooth-scroll if user grabs native scrollbar or middle-clicks */
       if (event.button === 1 || event.clientX >= docEl.clientWidth - 2) {
         stop();
         currentY = targetY = expectedY = window.scrollY;
@@ -260,17 +319,26 @@
       }
     });
 
+    /* Handle anchor links on BOTH desktop and mobile (fixes #start & sticky offsets!) */
     document.addEventListener('click', event => {
       const link = event.target.closest('a[href^="#"]');
-      if (!link || !enabled) return;
+      if (!link) return;
       const hash = link.getAttribute('href');
-      if (scrollToHash(hash)) {
-        event.preventDefault();
-        history.pushState(null, '', hash);
+      if (!hash || hash === '#') return;
+      const wasMenuOpen = menuOpen;
+      if (wasMenuOpen) setMenuOpen(false);
+      const targetExists = hash === '#start' || Boolean(document.getElementById(hash.slice(1)));
+      if (!targetExists) return;
+      event.preventDefault();
+      history.pushState(null, '', hash);
+      if (wasMenuOpen) {
+        requestAnimationFrame(() => scrollToHash(hash));
+      } else {
+        scrollToHash(hash);
       }
     });
 
-    return { setEnabled, scrollToHash, refreshBounds };
+    return { setEnabled, scrollToY, scrollToHash, refreshBounds };
   })();
 
   /* Split vision statement into word spans for scroll opacity + rise scrub */
@@ -298,40 +366,47 @@
     return { el, offset, dist, baseY, baseRot, baseScale };
   });
 
-  const chapters = [...demo.querySelectorAll('.chapter')].map(article => ({
-    article,
-    id: article.id,
-    home: article.querySelector('.inline-media'),
-    copy: article.querySelector('.chapter-copy'),
-    tools: article.querySelector('.chapter-tools'),
-    frame: article.querySelector('.frame'),
-    screen: article.querySelector('.screen'),
-    photo: article.querySelector('.screen img'),
-    video: article.querySelector('video'),
-    defaultVideoSrc: article.querySelector('video')?.dataset.src || '',
-    defaultPoster: article.querySelector('video')?.getAttribute('poster') || '',
-    control: article.querySelector('.clip-control'),
-    caption: article.querySelector('.caption-text'),
-    defaultCaption: article.querySelector('.caption-text')?.textContent || '',
-    secondarySrc: article.querySelector('.inline-media')?.dataset.secondary || '',
-    choices: [...article.querySelectorAll('.view-picker button')],
-    visible: false,
-    paused: false,
-    still: false,
-    pendingTime: null,
-    pictureRequest: 0
-  }));
+  const chapters = [...demo.querySelectorAll('.chapter')].map(article => {
+    const frame = article.querySelector('.frame');
+    const video = frame?.querySelector('video') || article.querySelector('video');
+    return {
+      article,
+      id: article.id,
+      home: article.querySelector('.inline-media'),
+      frameHome: article.querySelector('.inline-stage') || article.querySelector('.inline-media'),
+      copy: article.querySelector('.chapter-copy'),
+      tools: article.querySelector('.chapter-tools'),
+      frame,
+      screen: frame?.querySelector('.screen'),
+      photo: frame?.querySelector('.screen img'),
+      video,
+      defaultVideoSrc: video?.dataset.src || '',
+      defaultPoster: video?.getAttribute('poster') || '',
+      control: frame?.querySelector('.clip-control') || article.querySelector('.clip-control'),
+      caption: frame?.querySelector('.caption-text') || article.querySelector('.caption-text'),
+      defaultCaption: (frame?.querySelector('.caption-text') || article.querySelector('.caption-text'))?.textContent || '',
+      secondarySrc: article.querySelector('.inline-media')?.dataset.secondary || '',
+      choices: [...article.querySelectorAll('.view-picker button')],
+      visible: false,
+      paused: false,
+      still: false,
+      pendingTime: null,
+      pictureRequest: 0
+    };
+  });
 
   const lyricsChapter = chapters.find(c => c.id === 'mitlesen');
   const soundChapter = chapters.find(c => c.id === 'sound');
 
   let currentChapter = -1;
   let pinned = false;
+  let listenPinned = false;
   let heroVisible = true;
   let visionVisible = false;
   let listenVisible = false;
 
   let heroVideoWanted = true;
+  let autoplayBlocked = false;
 
   /* Blob cache keyed by video asset path (supports seamless switching & seeking) */
   const blobUrlCache = new Map();
@@ -346,6 +421,25 @@
     const use = button?.querySelector('use');
     if (use) use.setAttribute('href', playing ? '#i-pause' : '#i-play');
   }
+
+  function markVideoReady(video) {
+    if (!video) return;
+    if (video.readyState >= 2) {
+      video.classList.add('is-ready');
+    }
+  }
+
+  function bindReadyListeners(video) {
+    if (!video || video.dataset.readyBound) return;
+    video.dataset.readyBound = '1';
+    const onReady = () => markVideoReady(video);
+    video.addEventListener('loadeddata', onReady);
+    video.addEventListener('canplay', onReady);
+    video.addEventListener('playing', onReady);
+  }
+
+  if (heroVideo) bindReadyListeners(heroVideo);
+  chapters.forEach(c => c.video && bindReadyListeners(c.video));
 
   function freezeScreen(chapter) {
     if (reduce.matches || !chapter.screen.getClientRects().length) return null;
@@ -402,10 +496,14 @@
     const cachedUrl = blobUrlCache.get(srcPath);
     if (cachedUrl) {
       if (video.getAttribute('src') !== cachedUrl) {
+        video.classList.remove('is-ready');
         video.preload = 'metadata';
         video.src = cachedUrl;
         return false;
       }
+      return true;
+    }
+    if (video.getAttribute('src') === srcPath) {
       return true;
     }
     if (!activeDownloads.has(srcPath)) {
@@ -441,14 +539,19 @@
     } catch (err) {
       activeDownloads.delete(srcPath);
       if (err.name === 'AbortError') return;
-      if (heroVideo && heroVideo.dataset.src === srcPath) {
-        heroVideo.dataset.unavailable = 'true';
-        heroVideo.dispatchEvent(new Event('error'));
+      /* Fallback to direct src (e.g., local file:// or restrictive fetch environment) */
+      if (heroVideo && heroVideo.dataset.src === srcPath && !heroVideo.dataset.directTried) {
+        heroVideo.dataset.directTried = '1';
+        heroVideo.preload = 'metadata';
+        heroVideo.src = srcPath;
+        syncHeroVideo();
       }
       for (const ch of chapters) {
-        if (ch.video && ch.video.dataset.src === srcPath) {
-          ch.video.dataset.unavailable = 'true';
-          ch.video.dispatchEvent(new Event('error'));
+        if (ch.video && ch.video.dataset.src === srcPath && !ch.video.dataset.directTried) {
+          ch.video.dataset.directTried = '1';
+          ch.video.preload = 'metadata';
+          ch.video.src = srcPath;
+          syncChapterVideo(ch);
         }
       }
     }
@@ -457,11 +560,13 @@
   function unloadVideo(video) {
     if (!video) return;
     video.pause();
+    video.classList.remove('is-ready');
     if (video.hasAttribute('src')) {
       video.removeAttribute('src');
       video.load();
     }
     delete video.dataset.unavailable;
+    delete video.dataset.directTried;
     video.preload = 'none';
     video.hidden = true;
   }
@@ -485,6 +590,7 @@
       return;
     }
     if (!ensureSource(video)) return;
+    markVideoReady(video);
     if (chapter.pendingTime !== null && video.readyState >= 1) {
       video.currentTime = chapter.pendingTime;
       chapter.pendingTime = null;
@@ -492,7 +598,13 @@
     if (chapter.paused) {
       video.pause();
     } else if (video.paused) {
-      video.play().catch(() => updateClipButton(chapter));
+      video.play().then(() => {
+        markVideoReady(video);
+        updateClipButton(chapter);
+      }).catch(() => {
+        autoplayBlocked = true;
+        updateClipButton(chapter);
+      });
     }
     updateClipButton(chapter);
   }
@@ -518,11 +630,24 @@
       return;
     }
     if (!ensureSource(heroVideo)) return;
-    heroVideo.play().catch(() => {
-      heroVideoWanted = false;
-      syncHeroVideo();
+    markVideoReady(heroVideo);
+    heroVideo.play().then(() => {
+      markVideoReady(heroVideo);
+    }).catch(() => {
+      /* Keep summertime poster cleanly visible and retry on first mobile user touch */
+      autoplayBlocked = true;
     });
   }
+
+  /* Retry autoplay on first user gesture if mobile browser / Low Power Mode initially paused video */
+  function retryAutoplayOnGesture() {
+    if (!autoplayBlocked) return;
+    autoplayBlocked = false;
+    syncHeroVideo();
+    chapters.forEach(syncChapterVideo);
+  }
+  window.addEventListener('touchstart', retryAutoplayOnGesture, { passive: true });
+  window.addEventListener('pointerdown', retryAutoplayOnGesture, { passive: true });
 
   if (heroToggle && heroVideo) {
     heroToggle.addEventListener('click', () => {
@@ -531,7 +656,11 @@
       syncHeroVideo();
     });
     heroVideo.addEventListener('loadedmetadata', syncHeroVideo);
-    heroVideo.addEventListener('error', () => { heroVideoWanted = false; syncHeroVideo(); });
+    heroVideo.addEventListener('error', () => {
+      heroVideo.dataset.unavailable = 'true';
+      heroVideoWanted = false;
+      syncHeroVideo();
+    });
   }
 
   function updatePresetReading(button, customText) {
@@ -561,8 +690,10 @@
     }
     if (chapter.video.dataset.src !== nextSrc) {
       chapter.video.pause();
+      chapter.video.classList.remove('is-ready');
       chapter.video.dataset.src = nextSrc;
       delete chapter.video.dataset.unavailable;
+      delete chapter.video.dataset.directTried;
       const cached = blobUrlCache.get(nextSrc);
       if (cached) {
         chapter.video.src = cached;
@@ -623,6 +754,7 @@
         syncChapterVideo(chapter);
       });
       chapter.video.addEventListener('error', () => {
+        chapter.video.dataset.unavailable = 'true';
         chapter.video.hidden = true;
         chapter.control.hidden = true;
         if (chapter === lyricsChapter) configureSlider();
@@ -642,6 +774,19 @@
       });
     }
   }
+
+  /* Interactive progress pills in #erleben: tap/click to glide directly to panel 1/2/3 */
+  listenDots.forEach((dot, idx) => {
+    dot.addEventListener('click', () => {
+      if (!listenStory || !listenPinned) return;
+      const lr = listenStory.getBoundingClientRect();
+      const pinH = listenPin?.offsetHeight || window.innerHeight;
+      const scrollable = Math.max(1, lr.height - pinH);
+      const storyTop = window.scrollY + lr.top;
+      const frac = idx === 0 ? 0.02 : idx === 1 ? 0.5 : 0.98;
+      smoothScroll.scrollToY(storyTop + scrollable * frac);
+    });
+  });
 
   function drawLyricTime() {
     if (!slider || !timeOutput) return;
@@ -706,7 +851,7 @@
   });
 
   /* ---------------------------------------------------------------
-   * Pointer-reactive 3D tilt (hero + demo stage), smoothly damped
+   * Pointer-reactive 3D tilt (Desktop fine pointer), smoothly damped
    * --------------------------------------------------------------- */
   const pointer = {
     heroTx: 0, heroTy: 0, heroX: 0, heroY: 0,
@@ -714,7 +859,7 @@
   };
 
   hero.addEventListener('pointermove', event => {
-    if (reduce.matches || !finePointer.matches) return;
+    if (reduce.matches || !finePointer.matches || narrow.matches) return;
     const r = hero.getBoundingClientRect();
     pointer.heroTx = clamp(((event.clientX - r.left) / r.width - 0.5) * 2, -1, 1);
     pointer.heroTy = clamp(((event.clientY - r.top) / r.height - 0.5) * 2, -1, 1);
@@ -744,7 +889,7 @@
   }
 
   /* ---------------------------------------------------------------
-   * Section & Screen IntersectionObservers (pauses offscreen motion)
+   * Section & Screen IntersectionObservers (pauses offscreen motion & video)
    * --------------------------------------------------------------- */
   const ambientObserver = new IntersectionObserver(entries => {
     for (const entry of entries) {
@@ -759,22 +904,22 @@
       }
     }
     if (visionVisible || listenVisible) wakeTicker();
-  }, { rootMargin: '120px 0px' });
+  }, { rootMargin: '140px 0px' });
 
-  [hero, vision, listenStory].forEach(el => el && ambientObserver.observe(el));
+  [hero, vision, listenStory, ...chapters.map(c => c.article)].forEach(el => el && ambientObserver.observe(el));
 
   const screenObserver = new IntersectionObserver(entries => {
     for (const entry of entries) {
       const ch = chapters.find(c => c.screen === entry.target);
       if (!ch) continue;
-      ch.visible = entry.isIntersecting && entry.intersectionRatio >= 0.2;
+      ch.visible = entry.isIntersecting && entry.intersectionRatio >= 0.1;
       syncChapterVideo(ch);
     }
-  }, { threshold: [0, 0.2] });
+  }, { threshold: [0, 0.1, 0.25], rootMargin: '60px 0px' });
 
   chapters.forEach(c => c.video && screenObserver.observe(c.screen));
 
-  /* Switch active chapter inside sticky desktop dual-phone stage */
+  /* Switch active chapter inside sticky desktop dual-phone stage (and tone + nav on mobile) */
   function showChapter(index) {
     if (currentChapter === index) return;
     const next = chapters[index];
@@ -786,7 +931,7 @@
       previousSurface = freezeScreen(prev);
       prev.visible = false;
       prev.video?.pause();
-      prev.home.prepend(prev.frame);
+      prev.frameHome.append(prev.frame);
     }
 
     currentChapter = index;
@@ -808,8 +953,8 @@
   }
 
   /* ---------------------------------------------------------------
-   * Unified Damped Scroll Choreography & Living Physics Ticker
-   * (kernl.uk-inspired continuous scrubbing, expansion & momentum)
+   * Unified Batched Read/Write Scroll Choreography & Living Physics Ticker
+   * (Zero layout thrashing — locked 60/120fps on mobile & desktop!)
    * --------------------------------------------------------------- */
   const auraStops = [
     [48, 209, 88],   // 0: Emerald (Hören)
@@ -819,6 +964,7 @@
 
   const anim = {
     heroOut: 0,
+    heroStageP: 0,
     listenP: 0,
     listenEnter: 0,
     listenExit: 0,
@@ -832,6 +978,7 @@
 
   let tickerId = 0;
   let lastTickTime = 0;
+  let lastResizeW = window.innerWidth;
 
   function wakeTicker() {
     if (tickerId) return;
@@ -840,24 +987,44 @@
   }
 
   function updateChoreography(dt, instant = false) {
+    /* ===== PHASE 1: BATCHED DOM READS (ZERO WRITES HERE!) ===== */
     const vh = innerHeight || 900;
+    const vw = innerWidth || 1280;
+    const isNarrow = narrow.matches;
+    const isReduced = reduce.matches;
     const sy = window.scrollY;
     const docMax = Math.max(1, docEl.scrollHeight - vh);
+
+    const heroH = hero.offsetHeight || vh;
+    const heroCopyRect = isNarrow && heroCopyEl ? heroCopyEl.getBoundingClientRect() : null;
+    const heroStageRect = isNarrow && heroStageEl ? heroStageEl.getBoundingClientRect() : null;
+    const vr = vision ? vision.getBoundingClientRect() : null;
+    const waveRect = waveEl ? waveEl.getBoundingClientRect() : vr;
+    const lr = listenStory ? listenStory.getBoundingClientRect() : null;
+    const pinH = listenPin ? (listenPin.offsetHeight || vh) : vh;
+    const ir = demoIntro ? demoIntro.getBoundingClientRect() : null;
+    const rects = chapters.map(c => c.article.getBoundingClientRect());
+    const mediaRects = (!pinned && !isReduced)
+      ? chapters.map(c => c.home ? c.home.getBoundingClientRect() : null)
+      : null;
+    const dr = deepDive ? deepDive.getBoundingClientRect() : null;
+    const accRects = !isReduced ? accItems.map(item => item.getBoundingClientRect()) : null;
+    const fr = footer ? footer.getBoundingClientRect() : null;
+    const sectionTops = sectionEls.map(s => s.el ? s.el.getBoundingClientRect().top : Infinity);
+
+    /* ===== PHASE 2: COMPUTE & BATCHED DOM WRITES ===== */
     const scrubFast = instant ? 1 : 1 - Math.exp(-dt * 14);
     const scrubSilky = instant ? 1 : 1 - Math.exp(-dt * 9.5);
     const pointerLerp = instant ? 1 : 1 - Math.exp(-dt * 11);
 
-    /* Instantaneous & smoothed scroll velocity (drives vinyl boost + wave ripple) */
     const rawVel = dt > 0 ? (sy - anim.lastScrollY) / (dt * 60) : 0;
     anim.lastScrollY = sy;
     anim.scrollVel = instant ? 0 : lerp(anim.scrollVel, rawVel, 1 - Math.exp(-dt * 10));
     if (Math.abs(anim.scrollVel) < 0.02) anim.scrollVel = 0;
 
-    /* Global scrolled header & thin scroll progress bar */
-    document.body.classList.toggle('is-scrolled', sy > 36);
+    document.body.classList.toggle('is-scrolled', sy > 32);
     docEl.style.setProperty('--page-progress', clamp(sy / docMax).toFixed(4));
 
-    /* Smooth pointer parallax lerping */
     pointer.heroX = lerp(pointer.heroX, pointer.heroTx, pointerLerp);
     pointer.heroY = lerp(pointer.heroY, pointer.heroTy, pointerLerp);
     pointer.stageX = lerp(pointer.stageX, pointer.stageTx, pointerLerp);
@@ -874,23 +1041,36 @@
       needsMoreFrames = true;
     }
 
-    if (!reduce.matches) {
-      /* 1. HERO: Immediate depth separation + pointer 3D parallax */
-      const heroTarget = smooth(clamp(sy / Math.max(1, hero.offsetHeight * 0.85)));
+    if (!isReduced) {
+      /* 1. HERO: Depth separation + mobile 3D stage straightening + desktop pointer tilt */
+      const heroTarget = smooth(clamp(sy / Math.max(1, heroH * 0.85)));
       anim.heroOut = lerp(anim.heroOut, heroTarget, scrubSilky);
       if (Math.abs(anim.heroOut - heroTarget) > 0.0008) needsMoreFrames = true;
       hero.style.setProperty('--hero-out', anim.heroOut.toFixed(4));
       hero.style.setProperty('--px', pointer.heroX.toFixed(4));
       hero.style.setProperty('--py', pointer.heroY.toFixed(4));
 
-      /* 2. VISION: Word reveal + vertical drop line + expanding fan & continuous radial sine ripple */
-      if (vision) {
-        const vr = vision.getBoundingClientRect();
-        const vEnter = smooth(clamp((vh * 0.96 - vr.top) / (vh * 0.55)));
+      if (isNarrow) {
+        if (heroCopyRect) {
+          const copyOut = smooth(clamp((-heroCopyRect.top + 56) / Math.max(180, heroCopyRect.height * 0.95)));
+          hero.style.setProperty('--hero-copy-out', copyOut.toFixed(4));
+        }
+        if (heroStageRect) {
+          const stageTarget = smooth(clamp(sy / Math.max(260, heroH * 0.42)));
+          anim.heroStageP = lerp(anim.heroStageP, stageTarget, scrubSilky);
+          if (Math.abs(anim.heroStageP - stageTarget) > 0.001) needsMoreFrames = true;
+          hero.style.setProperty('--hero-stage-p', anim.heroStageP.toFixed(4));
+        }
+      }
+
+      /* 2. VISION: Word reveal + vertical drop line + 6-tile expanding fan & radial sine ripple */
+      if (vision && vr) {
+        const vEnter = smooth(clamp((vh * 0.96 - vr.top) / (vh * 0.52)));
         vision.style.setProperty('--vision-enter', vEnter.toFixed(4));
 
-        if (wordSpans.length) {
-          const wordProgress = clamp((vh * 0.86 - vr.top) / (vh * 0.58));
+        if (wordSpans.length && vr.top < vh * 1.2 && vr.bottom > -vh * 0.3) {
+          const wordSpanDiv = vh * (isNarrow ? 0.46 : 0.58);
+          const wordProgress = clamp((vh * 0.88 - vr.top) / wordSpanDiv);
           const total = wordSpans.length;
           for (let i = 0; i < total; i++) {
             const wProg = clamp((wordProgress * total - i * 0.72) / 2.2);
@@ -899,52 +1079,52 @@
           }
         }
 
-        const waveEl = vision.querySelector('.vision-wave');
-        const waveRect = waveEl ? waveEl.getBoundingClientRect() : vr;
-        const dropP = easeOutCubic(clamp((vh * 0.92 - waveRect.top) / (vh * 0.34)));
-        const dropDot = smooth(clamp((dropP - 0.55) / 0.45));
-        const hubRaw = clamp((vh * 0.86 - waveRect.top) / (vh * 0.34));
-        const hubScale = hubRaw <= 0 ? 0.45 : lerp(0.45, 1, easeOutBack(hubRaw));
+        if (waveRect) {
+          const dropP = easeOutCubic(clamp((vh * 0.93 - waveRect.top) / (vh * 0.32)));
+          const dropDot = smooth(clamp((dropP - 0.55) / 0.45));
+          const hubRaw = clamp((vh * 0.88 - waveRect.top) / (vh * 0.32));
+          const hubScale = hubRaw <= 0 ? 0.45 : lerp(0.45, 1, easeOutBack(hubRaw));
 
-        vision.style.setProperty('--drop-p', dropP.toFixed(4));
-        vision.style.setProperty('--drop-dot', dropDot.toFixed(4));
-        vision.style.setProperty('--hub-scale', hubScale.toFixed(4));
-        vision.style.setProperty('--hub-op', smooth(hubRaw).toFixed(4));
+          vision.style.setProperty('--drop-p', dropP.toFixed(4));
+          vision.style.setProperty('--drop-dot', dropDot.toFixed(4));
+          vision.style.setProperty('--hub-scale', hubScale.toFixed(4));
+          vision.style.setProperty('--hub-op', smooth(hubRaw).toFixed(4));
 
-        /* Continuous radial sine wave amplitude boosted while scrolling past Vision */
-        const fanBase = clamp((vh * 0.9 - waveRect.top) / (vh * 0.48));
-        if (visionVisible && !document.hidden) {
-          anim.wavePhase += dt * (1.8 + Math.min(2.6, Math.abs(anim.scrollVel) * 0.08));
-          needsMoreFrames = true;
-        }
-        const waveEnvelope = Math.sin(clamp((vh - waveRect.top) / (vh + waveRect.height)) * Math.PI);
-        const rippleAmp = (3.8 + waveEnvelope * 6.5 + Math.min(9, Math.abs(anim.scrollVel) * 0.28)) * fanBase;
+          const fanBase = clamp((vh * 0.92 - waveRect.top) / (vh * (isNarrow ? 0.42 : 0.48)));
+          if (visionVisible && !document.hidden) {
+            anim.wavePhase += dt * (1.8 + Math.min(2.6, Math.abs(anim.scrollVel) * 0.08));
+            needsMoreFrames = true;
+          }
+          const waveEnvelope = Math.sin(clamp((vh - waveRect.top) / (vh + waveRect.height)) * Math.PI);
+          const ampScale = vw <= 640 ? 0.55 : isNarrow ? 0.72 : 1;
+          const rippleAmp = (3.8 + waveEnvelope * 6.5 + Math.min(9, Math.abs(anim.scrollVel) * 0.28)) * fanBase * ampScale;
+          const collapseUnit = vw <= 640 ? 22 : isNarrow ? 36 : 64;
+          const yScale = vw <= 640 ? 0.65 : 1;
 
-        for (const t of tileMeta) {
-          /* Staggered radial unfold from behind center ByFy hub */
-          const staggerDelay = (t.dist - 1) * 0.14;
-          const openP = easeOutCubic(clamp((fanBase - staggerDelay) / (1 - staggerDelay * 0.85)));
-          const collapseX = -t.offset * 64 * (1 - openP);
-          const collapseY = (28 + t.dist * 10) * (1 - openP);
+          for (const t of tileMeta) {
+            const staggerDelay = (t.dist - 1) * 0.14;
+            const openP = easeOutCubic(clamp((fanBase - staggerDelay) / (1 - staggerDelay * 0.85)));
+            const collapseX = -t.offset * collapseUnit * (1 - openP);
+            const collapseY = (24 + t.dist * 8) * yScale * (1 - openP);
 
-          const sine = Math.sin(anim.wavePhase - t.dist * 0.85);
-          const rippleY = sine * rippleAmp;
-          const rippleRot = sine * 1.45 * (t.offset > 0 ? 1 : -1) * fanBase;
-          const rippleScale = 1 + sine * 0.018 * fanBase;
+            const sine = Math.sin(anim.wavePhase - t.dist * 0.85);
+            const rippleY = sine * rippleAmp;
+            const rippleRot = sine * 1.45 * (t.offset > 0 ? 1 : -1) * fanBase;
+            const rippleScale = 1 + sine * 0.018 * fanBase;
 
-          t.el.style.setProperty('--tile-x', `${collapseX.toFixed(1)}px`);
-          t.el.style.setProperty('--tile-y', `${(t.baseY + collapseY + rippleY).toFixed(1)}px`);
-          t.el.style.setProperty('--tile-rot', `${(t.baseRot * openP + rippleRot).toFixed(2)}deg`);
-          t.el.style.setProperty('--tile-scale', `${(lerp(0.64, t.baseScale, openP) * rippleScale).toFixed(4)}`);
-          t.el.style.setProperty('--tile-op', clamp(openP * 1.15).toFixed(3));
+            t.el.style.setProperty('--tile-x', `${collapseX.toFixed(1)}px`);
+            t.el.style.setProperty('--tile-y', `${(t.baseY * yScale + collapseY + rippleY).toFixed(1)}px`);
+            t.el.style.setProperty('--tile-rot', `${(t.baseRot * openP + rippleRot).toFixed(2)}deg`);
+            t.el.style.setProperty('--tile-scale', `${(lerp(0.64, t.baseScale, openP) * rippleScale).toFixed(4)}`);
+            t.el.style.setProperty('--tile-op', clamp(openP * 1.15).toFixed(3));
+          }
         }
       }
 
-      /* 3. KLANG & FLOW (#erleben): Expanding portal, damped horizontal track, continuous RGB aura & velocity vinyl */
-      if (listenStory && listenTrack) {
-        const lr = listenStory.getBoundingClientRect();
-        const enterTarget = smooth(clamp((vh * 0.94 - lr.top) / (vh * 0.82)));
-        const exitTarget = smooth(clamp((vh * 0.92 - lr.bottom) / (vh * 0.72)));
+      /* 3. KLANG & FLOW (#erleben): Full Sticky Horizontal Portal & Velocity Vinyl on Mobile + Desktop! */
+      if (listenStory && listenTrack && lr) {
+        const enterTarget = smooth(clamp((vh * 0.94 - lr.top) / (vh * 0.78)));
+        const exitTarget = smooth(clamp((vh * 0.92 - lr.bottom) / (vh * 0.68)));
         anim.listenEnter = lerp(anim.listenEnter, enterTarget, scrubSilky);
         anim.listenExit = lerp(anim.listenExit, exitTarget, scrubSilky);
         if (Math.abs(anim.listenEnter - enterTarget) > 0.001 || Math.abs(anim.listenExit - exitTarget) > 0.001) {
@@ -952,12 +1132,11 @@
         }
         listenStory.style.setProperty('--listen-enter', anim.listenEnter.toFixed(4));
         listenStory.style.setProperty('--listen-exit', anim.listenExit.toFixed(4));
-        listenStory.style.setProperty('--vinyl-rise', easeOutCubic(clamp((vh * 0.88 - lr.top) / (vh * 0.75))).toFixed(4));
+        listenStory.style.setProperty('--vinyl-rise', easeOutCubic(clamp((vh * 0.88 - lr.top) / (vh * 0.72))).toFixed(4));
 
-        let lpTarget = 0;
-        if (pinned) {
-          const scrollable = Math.max(1, lr.height - vh);
-          lpTarget = clamp(-lr.top / scrollable);
+        if (listenPinned) {
+          const scrollable = Math.max(1, lr.height - pinH);
+          const lpTarget = clamp(-lr.top / scrollable);
           const prevP = anim.listenP;
           anim.listenP = lerp(anim.listenP, lpTarget, scrubFast);
           if (Math.abs(anim.listenP - lpTarget) > 0.0005) needsMoreFrames = true;
@@ -967,10 +1146,13 @@
           const activePanel = anim.listenP < 0.34 ? 0 : anim.listenP < 0.68 ? 1 : 2;
           if (listenStory.dataset.panel !== String(activePanel)) {
             listenStory.dataset.panel = String(activePanel);
-            listenDots.forEach((d, idx) => d.classList.toggle('is-active', idx === activePanel));
+            listenDots.forEach((d, idx) => {
+              const active = idx === activePanel;
+              d.classList.toggle('is-active', active);
+              d.setAttribute('aria-pressed', String(active));
+            });
           }
 
-          /* Per-panel smooth focus & counter-parallax ghost wordmark */
           const panelPos = anim.listenP * 2;
           for (let i = 0; i < listenPanels.length; i++) {
             const dist = panelPos - i;
@@ -988,7 +1170,6 @@
           listenStory.style.setProperty('--aura-g', Math.round(lerp(cA[1], cB[1], segT)));
           listenStory.style.setProperty('--aura-b', Math.round(lerp(cA[2], cB[2], segT)));
 
-          /* Vinyl spin physically reacts to horizontal travel speed + vertical scroll velocity */
           if (listenVisible && !document.hidden) {
             const slideBoost = Math.abs(anim.listenP - prevP) * 2600;
             const velBoost = Math.min(240, Math.abs(anim.scrollVel) * 4.2);
@@ -997,7 +1178,21 @@
             needsMoreFrames = true;
           }
         } else {
+          /* Short landscape fallback: smooth stacked aura interpolation + spinning vinyl */
           listenTrack.style.removeProperty('--listen-x');
+          const stackP = clamp((vh * 0.5 - lr.top) / Math.max(1, lr.height));
+          const activePanel = stackP < 0.34 ? 0 : stackP < 0.68 ? 1 : 2;
+          if (listenStory.dataset.panel !== String(activePanel)) {
+            listenStory.dataset.panel = String(activePanel);
+          }
+          const seg = stackP <= 0.5 ? 0 : 1;
+          const segT = smooth(seg === 0 ? stackP * 2 : (stackP - 0.5) * 2);
+          const cA = auraStops[seg];
+          const cB = auraStops[seg + 1];
+          listenStory.style.setProperty('--aura-r', Math.round(lerp(cA[0], cB[0], segT)));
+          listenStory.style.setProperty('--aura-g', Math.round(lerp(cA[1], cB[1], segT)));
+          listenStory.style.setProperty('--aura-b', Math.round(lerp(cA[2], cB[2], segT)));
+
           listenPanels.forEach(p => {
             p.style.setProperty('--p-focus', '1');
             p.style.setProperty('--p-shift', '0');
@@ -1012,24 +1207,23 @@
       }
 
       /* 4. DEMO INTRO: Staggered sweeping headline words ("Entdecken. Hören. Formen.") */
-      if (demoIntro && demoWords.length) {
-        const ir = demoIntro.getBoundingClientRect();
-        const introP = clamp((vh * 0.94 - ir.top) / (vh * 0.58));
+      if (demoIntro && ir && demoWords.length) {
+        const introP = clamp((vh * 0.94 - ir.top) / (vh * (isNarrow ? 0.48 : 0.58)));
         demo.style.setProperty('--demo-intro-p', smooth(introP).toFixed(4));
+        const sweepX = isNarrow ? -44 : -78;
         for (let i = 0; i < demoWords.length; i++) {
           const delay = i * 0.16;
           const wp = easeOutCubic(clamp((introP - delay) / (1 - delay * 0.7)));
-          demoWords[i].style.setProperty('--word-x', `${((1 - wp) * -78).toFixed(1)}px`);
-          demoWords[i].style.setProperty('--word-y', `${((1 - wp) * 18).toFixed(1)}px`);
+          demoWords[i].style.setProperty('--word-x', `${((1 - wp) * sweepX).toFixed(1)}px`);
+          demoWords[i].style.setProperty('--word-y', `${((1 - wp) * 16).toFixed(1)}px`);
           demoWords[i].style.setProperty('--word-s', lerp(0.93, 1, wp).toFixed(4));
           demoWords[i].style.setProperty('--word-op', wp.toFixed(3));
         }
       }
     }
 
-    /* 5. DUAL-PHONE SCROLL-DRIVEN APP DEMO (#demo) */
-    const anchor = vh * (pinned ? 0.52 : 0.44);
-    const rects = chapters.map(c => c.article.getBoundingClientRect());
+    /* 5. INTERACTIVE APP DEMO (#demo): Active chapter, mobile inline dual-phone motion, desktop sticky stage */
+    const anchor = vh * (pinned ? 0.52 : 0.42);
     let activeIdx = 0;
     let sceneTarget = 0;
 
@@ -1039,11 +1233,25 @@
         if (delta >= 0) activeIdx = i;
         sceneTarget += smooth(clamp(0.5 + delta / (vh * 0.58)));
       }
-      if (!reduce.matches) {
+      if (!isReduced) {
         const center = rects[i].top + rects[i].height * 0.5;
         const distNorm = Math.abs(center - anchor) / (vh * 0.62);
-        const focus = pinned ? smooth(clamp(1 - distNorm * 0.95)) : smooth(clamp((vh * 0.96 - rects[i].top) / (vh * 0.35)));
+        const focus = pinned
+          ? smooth(clamp(1 - distNorm * 0.95))
+          : smooth(clamp((vh * 0.96 - rects[i].top) / (vh * 0.34)));
         chapters[i].article.style.setProperty('--ch-focus', focus.toFixed(4));
+
+        /* Mobile / tablet dual-phone stage parallax & companion fan motion */
+        if (mediaRects && mediaRects[i]) {
+          const mr = mediaRects[i];
+          if (mr.top < vh * 1.25 && mr.bottom > -vh * 0.25) {
+            const mCenter = mr.top + mr.height * 0.5;
+            const drift = clamp((vh * 0.54 - mCenter) / (vh * 0.58), -1, 1);
+            const centered = smooth(clamp(1 - Math.abs(drift)));
+            chapters[i].home.style.setProperty('--ch-drift', drift.toFixed(3));
+            chapters[i].home.style.setProperty('--ch-center', centered.toFixed(3));
+          }
+        }
       }
     }
 
@@ -1051,15 +1259,16 @@
     const demoProgress = clamp((anchor - rects[0].top) / Math.max(1, rects.at(-1).bottom - rects[0].top));
     demo.style.setProperty('--read', demoProgress.toFixed(4));
 
-    /* Gracefully fade out floating chapter pill as Chapter 5 exits so it never overlaps buttons */
+    /* Gracefully fade out floating chapter pill as Chapter 5 exits */
     if (chapterIndex) {
       const lastBottom = rects.at(-1).bottom;
-      const navVis = reduce.matches ? 1 : smooth(clamp((lastBottom - 230) / 140));
+      const fadeEnd = isNarrow ? 175 : 230;
+      const navVis = isReduced ? 1 : smooth(clamp((lastBottom - fadeEnd) / 140));
       chapterIndex.style.setProperty('--nav-vis', navVis.toFixed(3));
       chapterIndex.classList.toggle('is-faded', navVis < 0.08);
     }
 
-    if (!reduce.matches && pinned) {
+    if (!isReduced && pinned) {
       anim.sceneProgress = lerp(anim.sceneProgress, sceneTarget, scrubFast);
       const stageTarget = smooth(clamp((vh * 0.9 - rects[0].top) / (vh * 0.48)));
       anim.stageOpen = lerp(anim.stageOpen, stageTarget, scrubSilky);
@@ -1072,11 +1281,10 @@
       demo.style.setProperty('--stage-py', pointer.stageY.toFixed(4));
       scenery.style.setProperty('--scene-offset', `${(-100 * anim.sceneProgress).toFixed(2)}%`);
 
-      /* Dynamic dual-phone breathing, fanning & handoff motion across each chapter */
       const chRect = rects[activeIdx];
       const localPhase = clamp((anchor - chRect.top) / Math.max(1, chRect.height), -0.5, 1.5);
-      const centered = Math.sin(clamp(localPhase) * Math.PI); // 0 at edges -> 1 at chapter center
-      const drift = (localPhase - 0.5) * 2; // -1 -> +1 across chapter
+      const centered = Math.sin(clamp(localPhase) * Math.PI);
+      const drift = (localPhase - 0.5) * 2;
 
       demo.style.setProperty('--phone-x', `${(Math.sin(anim.sceneProgress * Math.PI) * -6).toFixed(1)}px`);
       demo.style.setProperty('--phone-y', `${(drift * -14).toFixed(1)}px`);
@@ -1091,39 +1299,44 @@
     }
 
     /* 6. DEEP-DIVE ACCORDION (#features) & FOOTER scroll reveals */
-    if (!reduce.matches) {
-      if (deepDive) {
-        const dr = deepDive.getBoundingClientRect();
-        const deepP = easeOutCubic(clamp((vh * 0.92 - dr.top) / (vh * 0.42)));
+    if (!isReduced) {
+      if (deepDive && dr) {
+        const deepP = easeOutCubic(clamp((vh * 0.92 - dr.top) / (vh * 0.38)));
         deepDive.style.setProperty('--deep-p', deepP.toFixed(4));
-        if (deepP > 0.35) deepDive.classList.add('is-seen');
+        if (deepP > 0.3) deepDive.classList.add('is-seen');
       }
-      for (let i = 0; i < accItems.length; i++) {
-        const ar = accItems[i].getBoundingClientRect();
-        const itemP = easeOutCubic(clamp((vh * 0.96 - ar.top) / (vh * 0.34)));
-        accItems[i].style.setProperty('--item-p', itemP.toFixed(4));
+      if (accRects) {
+        for (let i = 0; i < accItems.length; i++) {
+          const itemP = easeOutCubic(clamp((vh * 0.96 - accRects[i].top) / (vh * 0.32)));
+          accItems[i].style.setProperty('--item-p', itemP.toFixed(4));
+        }
       }
-      if (footer) {
-        const fr = footer.getBoundingClientRect();
-        const footP = easeOutCubic(clamp((vh * 0.98 - fr.top) / (vh * 0.36)));
+      if (footer && fr) {
+        const bottomBoost = clamp((sy - (docMax - 120)) / 90);
+        const footP = Math.max(
+          easeOutCubic(clamp((vh * 0.98 - fr.top) / (vh * 0.34))),
+          bottomBoost
+        );
         footer.style.setProperty('--foot-p', footP.toFixed(4));
       }
     } else if (deepDive) {
       deepDive.classList.add('is-seen');
     }
 
-    /* 7. Main nav active section highlight */
-    const sectionIds = ['ueberblick', 'erleben', 'demo', 'features'];
+    /* 7. Main nav & mobile drawer active section highlight */
     let currentNav = '';
-    for (const id of sectionIds) {
-      const el = document.getElementById(id);
-      if (el && el.getBoundingClientRect().top <= vh * 0.38) currentNav = id;
+    for (let i = 0; i < sectionEls.length; i++) {
+      if (sectionTops[i] <= vh * 0.38) currentNav = sectionEls[i].id;
     }
-    mainNavLinks.forEach(a => {
-      const match = a.getAttribute('href') === `#${currentNav}`;
-      if (match) a.setAttribute('aria-current', 'location');
-      else a.removeAttribute('aria-current');
-    });
+    const syncNavActive = links => {
+      links.forEach(a => {
+        const match = a.getAttribute('href') === `#${currentNav}`;
+        if (match) a.setAttribute('aria-current', 'location');
+        else a.removeAttribute('aria-current');
+      });
+    };
+    syncNavActive(mainNavLinks);
+    syncNavActive(mobileNavLinks);
 
     return needsMoreFrames;
   }
@@ -1139,7 +1352,7 @@
   }
 
   /* ---------------------------------------------------------------
-   * Silky Grid Accordion (#features) with inert + scroll bounds sync
+   * Silky Grid Accordion (#features) with inert + mobile scroll anchoring
    * --------------------------------------------------------------- */
   for (const item of accItems) {
     const trigger = item.querySelector('.acc-trigger');
@@ -1147,6 +1360,10 @@
     trigger.addEventListener('click', () => {
       if (deepDive) deepDive.classList.add('is-seen');
       const willOpen = item.dataset.open !== 'true';
+      const openIdx = accItems.findIndex(el => el.dataset.open === 'true');
+      const targetIdx = accItems.indexOf(item);
+      const collapsingAbove = willOpen && openIdx !== -1 && openIdx < targetIdx;
+
       accItems.forEach(other => {
         const isTarget = other === item && willOpen;
         const otherPanel = other.querySelector('.acc-panel');
@@ -1155,7 +1372,18 @@
         otherPanel.setAttribute('aria-hidden', String(!isTarget));
         otherPanel.inert = !isTarget;
       });
-      /* Sync smoothScroll limits once CSS grid transition completes */
+
+      /* Prevent layout jump on mobile when a tall panel above collapses */
+      if (collapsingAbove && narrow.matches) {
+        setTimeout(() => {
+          const headerH = document.querySelector('.masthead')?.offsetHeight || 60;
+          const rect = item.getBoundingClientRect();
+          if (rect.top < headerH + 8 || rect.top > window.innerHeight * 0.65) {
+            smoothScroll.scrollToY(window.scrollY + rect.top - headerH - 14);
+          }
+        }, 280);
+      }
+
       setTimeout(() => {
         smoothScroll.refreshBounds();
         wakeTicker();
@@ -1186,11 +1414,18 @@
   function syncLayout() {
     const isReduced = reduce.matches;
     pinned = wide.matches && !isReduced;
-    smoothScroll.setEnabled(!isReduced && finePointer.matches);
+    listenPinned = listenTall.matches && !isReduced;
+    smoothScroll.setEnabled(!isReduced && finePointer.matches && !narrow.matches);
+
+    if (!narrow.matches && menuOpen) {
+      setMenuOpen(false);
+    }
 
     for (const chapter of chapters) {
       chapter.pictureRequest++;
-      if (!chapter.home.contains(chapter.frame)) chapter.home.prepend(chapter.frame);
+      if (!chapter.frameHome.contains(chapter.frame)) {
+        chapter.frameHome.append(chapter.frame);
+      }
       (narrow.matches ? chapter.home : chapter.copy).append(chapter.tools);
       chapter.screen.querySelector('.previous-surface')?.remove();
       chapter.visible = false;
@@ -1244,13 +1479,19 @@
 
   docEl.classList.add('enhanced');
   wide.addEventListener('change', syncLayout);
+  listenTall.addEventListener('change', syncLayout);
   narrow.addEventListener('change', syncLayout);
   reduce.addEventListener('change', syncLayout);
   finePointer.addEventListener('change', syncLayout);
   addEventListener('scroll', wakeTicker, { passive: true });
   addEventListener('resize', () => {
     smoothScroll.refreshBounds();
-    updateChoreography(0.016, true);
+    const w = window.innerWidth;
+    /* Ignore mobile browser URL-bar height-only resize events to prevent scroll snaps */
+    if (Math.abs(w - lastResizeW) > 2) {
+      lastResizeW = w;
+      updateChoreography(0.016, true);
+    }
     wakeTicker();
   });
   document.addEventListener('visibilitychange', () => {

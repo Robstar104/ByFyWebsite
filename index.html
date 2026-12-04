@@ -2,7 +2,7 @@
 <html lang="de">
   <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="color-scheme" content="dark">
     <meta name="theme-color" content="#090b0a">
     <meta name="description" content="ByFy für Android: Musikplayer, persönliche Empfehlungen, wortgenaue Songtexte, Echtzeit-Soundformung und Mediathek in einer scrollgesteuerten App-Demo.">
@@ -54,7 +54,7 @@
 
     <a class="skip" href="#demo">Direkt zur App-Demo</a>
 
-    <header id="start" class="masthead">
+    <header class="masthead">
       <div class="wrap masthead-inner">
         <a class="brand" href="#start" aria-label="ByFy, zum Anfang">
           <img src="assets/byfy-icon.png" alt="" width="40" height="40">
@@ -66,14 +66,42 @@
           <a href="#demo">App-Demo</a>
           <a href="#features">Funktionen</a>
         </nav>
-        <a class="nav-cta" href="#demo">App ansehen</a>
+        <div class="masthead-actions">
+          <a class="nav-cta" href="#demo">App ansehen</a>
+          <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="mobile-menu" aria-label="Menü öffnen">
+            <span class="nav-toggle-lines" aria-hidden="true"><i></i><i></i></span>
+          </button>
+        </div>
       </div>
       <div class="scroll-progress" aria-hidden="true"></div>
     </header>
 
+    <div id="mobile-menu" class="mobile-menu" aria-hidden="true" hidden>
+      <div class="mobile-menu-backdrop" data-menu-close></div>
+      <nav class="mobile-menu-sheet" aria-label="Mobile Navigation">
+        <p class="eyebrow mobile-menu-label">Navigation</p>
+        <div class="mobile-menu-links">
+          <a href="#ueberblick"><span>01</span><strong>Überblick</strong></a>
+          <a href="#erleben"><span>02</span><strong>Klang &amp; Flow</strong></a>
+          <a href="#demo"><span>03</span><strong>Interaktive App-Demo</strong></a>
+          <a href="#features"><span>04</span><strong>Funktionen im Detail</strong></a>
+        </div>
+        <div class="mobile-menu-chapters">
+          <p class="micro mobile-menu-sub">Direkt zum Demo-Kapitel</p>
+          <div class="mobile-menu-pills">
+            <a href="#entdecken">Entdecken</a>
+            <a href="#abspielen">Player</a>
+            <a href="#mitlesen">Lyrics</a>
+            <a href="#sound">Sound</a>
+            <a href="#sammeln">Mediathek</a>
+          </div>
+        </div>
+      </nav>
+    </div>
+
     <main>
       <!-- 1. HERO: Player in focus + tilted live mosaic wall of real ByFy screens -->
-      <div class="hero-sequence">
+      <div id="start" class="hero-sequence">
         <section class="hero" aria-labelledby="hero-title">
           <div class="hero-wall-wrap" aria-hidden="true">
             <div class="hero-wall">
@@ -143,21 +171,22 @@
                 </a>
                 <a class="action-ghost" href="#features">Alle Funktionen</a>
               </div>
-              <dl class="hero-facts" aria-label="Kernbereiche von ByFy">
-                <div>
-                  <dt>Wiedergabe</dt>
-                  <dd>Opus Studio-Tracks, Warteschlange &amp; Sleep-Timer</dd>
-                </div>
-                <div>
-                  <dt>Soundformung</dt>
-                  <dd>Slowed + Reverb, Nightcore, Bass &amp; Hall</dd>
-                </div>
-                <div>
-                  <dt>Mediathek</dt>
-                  <dd>Spotify-Import, Offline-Musik &amp; Hörstatistik</dd>
-                </div>
-              </dl>
             </div>
+
+            <dl class="hero-facts" aria-label="Kernbereiche von ByFy">
+              <div>
+                <dt>Wiedergabe</dt>
+                <dd>Opus Studio-Tracks, Warteschlange &amp; Sleep-Timer</dd>
+              </div>
+              <div>
+                <dt>Soundformung</dt>
+                <dd>Slowed + Reverb, Nightcore, Bass &amp; Hall</dd>
+              </div>
+              <div>
+                <dt>Mediathek</dt>
+                <dd>Spotify-Import, Offline-Musik &amp; Hörstatistik</dd>
+              </div>
+            </dl>
 
             <div class="hero-stage">
               <div class="hero-tilt">
@@ -169,14 +198,14 @@
                 <div class="hero-device-primary device device--android">
                   <div class="screen">
                     <img src="assets/summertime-live.jpg" alt="ByFy Now Playing mit animiertem Live-Wallpaper zu Summertime Sadness von Lana Del Rey" width="760" height="1546" fetchpriority="high">
-                    <video id="hero-video" data-src="assets/summertime-live.mp4" poster="assets/summertime-live.jpg" aria-label="Stumme App-Aufnahme des animierten Live-Wallpapers zu Summertime Sadness in ByFy" muted playsinline loop preload="none"></video>
+                    <video id="hero-video" data-src="assets/summertime-live.mp4" poster="assets/summertime-live.jpg" aria-label="Stumme App-Aufnahme des animierten Live-Wallpapers zu Summertime Sadness in ByFy" muted playsinline loop preload="none" disablepictureinpicture disableremoteplayback></video>
                   </div>
-                  <button type="button" class="hero-clip-toggle" aria-controls="hero-video" aria-pressed="true" hidden>
-                    <svg aria-hidden="true"><use href="#i-pause"/></svg>
-                    <span>Albumcover zeigen</span>
-                  </button>
                 </div>
               </div>
+              <button type="button" class="hero-clip-toggle" aria-controls="hero-video" aria-pressed="true" hidden>
+                <svg aria-hidden="true"><use href="#i-pause"/></svg>
+                <span>Albumcover zeigen</span>
+              </button>
             </div>
           </div>
           <div class="hero-seam" aria-hidden="true"></div>
@@ -296,10 +325,10 @@
             </div>
           </div>
 
-          <div class="listen-progress wrap" aria-hidden="true">
-            <span class="listen-dot is-active"></span>
-            <span class="listen-dot"></span>
-            <span class="listen-dot"></span>
+          <div class="listen-progress wrap" role="group" aria-label="Kapitel in Klang und Flow">
+            <button type="button" class="listen-dot is-active" data-panel-target="0" aria-label="Kapitel 1: Hören" aria-pressed="true"></button>
+            <button type="button" class="listen-dot" data-panel-target="1" aria-label="Kapitel 2: Klang" aria-pressed="false"></button>
+            <button type="button" class="listen-dot" data-panel-target="2" aria-label="Kapitel 3: Sammeln" aria-pressed="false"></button>
           </div>
 
           <div class="listen-vinyl-stage" aria-hidden="true">
@@ -376,20 +405,32 @@
                 </div>
               </div>
               <div class="inline-media" data-secondary="assets/suche.jpg" data-secondary-alt="ByFy Suchergebnisse mit Filtern">
-                <figure class="frame">
-                  <div class="device device--android">
-                    <div class="screen">
-                      <img src="assets/start.jpg" alt="ByFy Startseite mit Schnellzugriffen, Zuletzt gehört und Für dich" width="760" height="1546" loading="lazy">
-                      <video muted playsinline loop preload="none" poster="assets/start.jpg" data-src="assets/discover-flow.mp4" aria-label="Stumme App-Aufnahme von Startseite, Für dich und Suche in ByFy"></video>
+                <div class="inline-stage">
+                  <div class="inline-stage-bg" aria-hidden="true">
+                    <div class="scene scene-entdecken">
+                      <div class="scene-grid"></div>
                     </div>
                   </div>
-                  <figcaption>
-                    <span class="caption-text">Startseite &amp; Suche</span>
-                    <button class="clip-control" type="button" aria-label="Entdecken-Clip abspielen" hidden>
-                      <svg aria-hidden="true"><use href="#i-play"/></svg>
-                    </button>
-                  </figcaption>
-                </figure>
+                  <div class="inline-companion device device--android" aria-hidden="true">
+                    <div class="screen">
+                      <img src="assets/suche.jpg" alt="" width="760" height="1546" loading="lazy">
+                    </div>
+                  </div>
+                  <figure class="frame">
+                    <div class="device device--android">
+                      <div class="screen">
+                        <img src="assets/start.jpg" alt="ByFy Startseite mit Schnellzugriffen, Zuletzt gehört und Für dich" width="760" height="1546" loading="lazy">
+                        <video muted playsinline loop preload="none" disablepictureinpicture disableremoteplayback poster="assets/start.jpg" data-src="assets/discover-flow.mp4" aria-label="Stumme App-Aufnahme von Startseite, Für dich und Suche in ByFy"></video>
+                      </div>
+                    </div>
+                    <figcaption>
+                      <span class="caption-text">Startseite &amp; Suche</span>
+                      <button class="clip-control" type="button" aria-label="Entdecken-Clip abspielen" hidden>
+                        <svg aria-hidden="true"><use href="#i-play"/></svg>
+                      </button>
+                    </figcaption>
+                  </figure>
+                </div>
               </div>
             </article>
 
@@ -415,20 +456,34 @@
                 </div>
               </div>
               <div class="inline-media" data-secondary="assets/warteschlange.jpg" data-secondary-alt="Warteschlange mit sieben Titeln in ByFy">
-                <figure class="frame">
-                  <div class="device device--android">
-                    <div class="screen">
-                      <img src="assets/player-live.jpg" alt="ByFy Now Playing mit animiertem Live-Wallpaper und Wiedergabetasten" width="760" height="1546" loading="lazy">
-                      <video muted playsinline loop preload="none" poster="assets/player-live.jpg" data-src="assets/player-flow.mp4" aria-label="Stumme App-Aufnahme von Now Playing mit animiertem Live-Wallpaper und Warteschlange"></video>
+                <div class="inline-stage">
+                  <div class="inline-stage-bg" aria-hidden="true">
+                    <div class="scene scene-abspielen">
+                      <div class="scene-bars">
+                        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                      </div>
                     </div>
                   </div>
-                  <figcaption>
-                    <span class="caption-text">Live-Wallpaper &amp; Warteschlange</span>
-                    <button class="clip-control" type="button" aria-label="Player-Clip abspielen" hidden>
-                      <svg aria-hidden="true"><use href="#i-play"/></svg>
-                    </button>
-                  </figcaption>
-                </figure>
+                  <div class="inline-companion device device--android" aria-hidden="true">
+                    <div class="screen">
+                      <img src="assets/warteschlange.jpg" alt="" width="760" height="1546" loading="lazy">
+                    </div>
+                  </div>
+                  <figure class="frame">
+                    <div class="device device--android">
+                      <div class="screen">
+                        <img src="assets/player-live.jpg" alt="ByFy Now Playing mit animiertem Live-Wallpaper und Wiedergabetasten" width="760" height="1546" loading="lazy">
+                        <video muted playsinline loop preload="none" disablepictureinpicture disableremoteplayback poster="assets/player-live.jpg" data-src="assets/player-flow.mp4" aria-label="Stumme App-Aufnahme von Now Playing mit animiertem Live-Wallpaper und Warteschlange"></video>
+                      </div>
+                    </div>
+                    <figcaption>
+                      <span class="caption-text">Live-Wallpaper &amp; Warteschlange</span>
+                      <button class="clip-control" type="button" aria-label="Player-Clip abspielen" hidden>
+                        <svg aria-hidden="true"><use href="#i-play"/></svg>
+                      </button>
+                    </figcaption>
+                  </figure>
+                </div>
               </div>
             </article>
 
@@ -452,20 +507,32 @@
                 </div>
               </div>
               <div class="inline-media" data-secondary="assets/lyrics-ende.jpg" data-secondary-alt="Spätere hervorgehobene Textstelle in der Lyrics-Ansicht">
-                <figure class="frame">
-                  <div class="device device--android">
-                    <div class="screen">
-                      <img src="assets/lyrics.jpg" alt="Wortgenau synchronisierte Songtexte in ByFy mit hervorgehobener aktueller Zeile" width="760" height="1546" loading="lazy">
-                      <video muted playsinline loop preload="none" poster="assets/lyrics.jpg" data-src="assets/lyrics-flow.mp4" aria-label="Stumme App-Aufnahme mit wortgenau weiterlaufenden Songtexten"></video>
+                <div class="inline-stage">
+                  <div class="inline-stage-bg" aria-hidden="true">
+                    <div class="scene scene-mitlesen">
+                      <div class="lyric-lines"></div>
                     </div>
                   </div>
-                  <figcaption>
-                    <span class="caption-text">Wortgenaue Songtexte</span>
-                    <button class="clip-control" type="button" aria-label="Lyrics-Clip abspielen" hidden>
-                      <svg aria-hidden="true"><use href="#i-play"/></svg>
-                    </button>
-                  </figcaption>
-                </figure>
+                  <div class="inline-companion device device--android" aria-hidden="true">
+                    <div class="screen">
+                      <img src="assets/lyrics-ende.jpg" alt="" width="760" height="1546" loading="lazy">
+                    </div>
+                  </div>
+                  <figure class="frame">
+                    <div class="device device--android">
+                      <div class="screen">
+                        <img src="assets/lyrics.jpg" alt="Wortgenau synchronisierte Songtexte in ByFy mit hervorgehobener aktueller Zeile" width="760" height="1546" loading="lazy">
+                        <video muted playsinline loop preload="none" disablepictureinpicture disableremoteplayback poster="assets/lyrics.jpg" data-src="assets/lyrics-flow.mp4" aria-label="Stumme App-Aufnahme mit wortgenau weiterlaufenden Songtexten"></video>
+                      </div>
+                    </div>
+                    <figcaption>
+                      <span class="caption-text">Wortgenaue Songtexte</span>
+                      <button class="clip-control" type="button" aria-label="Lyrics-Clip abspielen" hidden>
+                        <svg aria-hidden="true"><use href="#i-play"/></svg>
+                      </button>
+                    </figcaption>
+                  </figure>
+                </div>
               </div>
             </article>
 
@@ -492,20 +559,32 @@
                 </div>
               </div>
               <div class="inline-media" data-secondary="assets/audioeffekte.jpg" data-secondary-alt="Audioeffekte mit Bass-Boost und Stereo-Freeverb-Hall">
-                <figure class="frame">
-                  <div class="device device--android">
-                    <div class="screen">
-                      <img src="assets/dsp-slowed.jpg" alt="ByFy Panel Tempo und Tonhöhe mit ausgewähltem Preset Slowed + Reverb" width="760" height="1546" loading="lazy">
-                      <video muted playsinline loop preload="none" poster="assets/dsp-slowed.jpg" data-src="assets/dsp-flow.mp4" aria-label="Stumme App-Aufnahme vom Öffnen des Panels Tempo und Tonhöhe und Preset-Wechsel"></video>
+                <div class="inline-stage">
+                  <div class="inline-stage-bg" aria-hidden="true">
+                    <div class="scene scene-sound">
+                      <div class="stage-dial"><i></i></div>
                     </div>
                   </div>
-                  <figcaption>
-                    <span class="caption-text">Tempo &amp; Tonhöhe</span>
-                    <button class="clip-control" type="button" aria-label="Sound-Clip abspielen" hidden>
-                      <svg aria-hidden="true"><use href="#i-play"/></svg>
-                    </button>
-                  </figcaption>
-                </figure>
+                  <div class="inline-companion device device--android" aria-hidden="true">
+                    <div class="screen">
+                      <img src="assets/audioeffekte.jpg" alt="" width="760" height="1546" loading="lazy">
+                    </div>
+                  </div>
+                  <figure class="frame">
+                    <div class="device device--android">
+                      <div class="screen">
+                        <img src="assets/dsp-slowed.jpg" alt="ByFy Panel Tempo und Tonhöhe mit ausgewähltem Preset Slowed + Reverb" width="760" height="1546" loading="lazy">
+                        <video muted playsinline loop preload="none" disablepictureinpicture disableremoteplayback poster="assets/dsp-slowed.jpg" data-src="assets/dsp-flow.mp4" aria-label="Stumme App-Aufnahme vom Öffnen des Panels Tempo und Tonhöhe und Preset-Wechsel"></video>
+                      </div>
+                    </div>
+                    <figcaption>
+                      <span class="caption-text">Tempo &amp; Tonhöhe</span>
+                      <button class="clip-control" type="button" aria-label="Sound-Clip abspielen" hidden>
+                        <svg aria-hidden="true"><use href="#i-play"/></svg>
+                      </button>
+                    </figcaption>
+                  </figure>
+                </div>
               </div>
             </article>
 
@@ -530,20 +609,32 @@
                 </div>
               </div>
               <div class="inline-media" data-secondary="assets/statistik.jpg" data-secondary-alt="Hörstatistik mit Gesamtzeit und 7-Tage-Diagramm">
-                <figure class="frame">
-                  <div class="device device--android">
-                    <div class="screen">
-                      <img src="assets/mediathek.jpg" alt="ByFy Mediathek mit Favoriten, Playlists, Künstlern, Alben, Songs und Offline-Musik" width="760" height="1546" loading="lazy">
-                      <video muted playsinline loop preload="none" poster="assets/mediathek.jpg" data-src="assets/library-stats-flow.mp4" aria-label="Stumme App-Aufnahme von Mediathek und Hörstatistik in ByFy"></video>
+                <div class="inline-stage">
+                  <div class="inline-stage-bg" aria-hidden="true">
+                    <div class="scene scene-sammeln">
+                      <div class="scene-rings"></div>
                     </div>
                   </div>
-                  <figcaption>
-                    <span class="caption-text">Mediathek &amp; Hörstatistik</span>
-                    <button class="clip-control" type="button" aria-label="Mediathek-Clip abspielen" hidden>
-                      <svg aria-hidden="true"><use href="#i-play"/></svg>
-                    </button>
-                  </figcaption>
-                </figure>
+                  <div class="inline-companion device device--android" aria-hidden="true">
+                    <div class="screen">
+                      <img src="assets/statistik.jpg" alt="" width="760" height="1546" loading="lazy">
+                    </div>
+                  </div>
+                  <figure class="frame">
+                    <div class="device device--android">
+                      <div class="screen">
+                        <img src="assets/mediathek.jpg" alt="ByFy Mediathek mit Favoriten, Playlists, Künstlern, Alben, Songs und Offline-Musik" width="760" height="1546" loading="lazy">
+                        <video muted playsinline loop preload="none" disablepictureinpicture disableremoteplayback poster="assets/mediathek.jpg" data-src="assets/library-stats-flow.mp4" aria-label="Stumme App-Aufnahme von Mediathek und Hörstatistik in ByFy"></video>
+                      </div>
+                    </div>
+                    <figcaption>
+                      <span class="caption-text">Mediathek &amp; Hörstatistik</span>
+                      <button class="clip-control" type="button" aria-label="Mediathek-Clip abspielen" hidden>
+                        <svg aria-hidden="true"><use href="#i-play"/></svg>
+                      </button>
+                    </figcaption>
+                  </figure>
+                </div>
               </div>
             </article>
           </div>
